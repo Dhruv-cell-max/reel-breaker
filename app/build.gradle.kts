@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 // Optional release signing, supplied through environment variables (see README).
@@ -11,7 +12,12 @@ val releaseStoreFile: String? = System.getenv("REELGUARD_KEYSTORE_FILE")
 
 android {
     namespace = "com.reelguard.app"
-    compileSdk = 37
+    // Compose 1.13 needs API 37.1 or later to compile; this does not change targetSdk.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.reelguard.app"
@@ -79,8 +85,9 @@ kotlin {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
+// The Room plugin keeps debug and release schema export from writing the same file at once.
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
