@@ -12,6 +12,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.WindowInsets
 import android.view.WindowManager
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +74,7 @@ class OverlayController(
     override fun showRestriction(model: RestrictionModel) {
         restriction = model
         if (restrictionWindow != null) return
-        restrictionWindow = open(fullScreen()) {
+        restrictionWindow = open(card = false) {
             restriction?.let { current ->
                 RestrictionScreen(
                     model = current,
@@ -102,8 +103,7 @@ class OverlayController(
         dismissWarning()
         warning = model
         warningLevel = model.level
-        val params = if (model.level == WarningLevel.FINAL) fullScreen() else topCard()
-        warningWindow = open(params) {
+        warningWindow = open(card = model.level == WarningLevel.FIRST) {
             warning?.let { current ->
                 if (current.level == WarningLevel.FINAL) {
                     FinalWarningPanel(
@@ -130,7 +130,14 @@ class OverlayController(
         dismissRestriction()
     }
 
-    private fun open(params: WindowManager.LayoutParams, content: @Composable () -> Unit): OverlayWindow? {
+    /** Rotating or unfolding changes the screen under an open overlay. */
+    fun relayout() {
+        listOfNotNull(restrictionWindow, warningWindow).forEach { window ->
+            runCatching { windows.updateViewLayout(window.view, layoutParams(window.card)) }
+        }
+    }
+
+    private fun open(card: Boolean, content: @Composable () -> Unit): OverlayWindow? {
         val owner = OverlayLifecycleOwner()
         val view = ComposeView(service).apply {
             setViewTreeLifecycleOwner(owner)
@@ -143,8 +150,8 @@ class OverlayController(
         }
         return try {
             owner.start()
-            windows.addView(view, params)
-            OverlayWindow(view, owner)
+            windows.addView(view, layoutParams(card))
+            OverlayWindow(view, owner, card)
         } catch (e: RuntimeException) {
             // For example if the service is being torn down.
             Log.w("ReelGuard", "Could not show overlay", e)
@@ -158,30 +165,46 @@ class OverlayController(
         owner.destroy()
     }
 
-    private fun baseParams(height: Int) = WindowManager.LayoutParams(
+    /** Either the whole screen or a card at the top, but never over the navigation bar. */
+    private fun layoutParams(card: Boolean) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
-        height,
+        if (card) WindowManager.LayoutParams.WRAP_CONTENT else WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
         PixelFormat.TRANSLUCENT,
     ).apply {
+        gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         if (Build.VERSION.SDK_INT >= 28) {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
-        // Never cover the navigation bar: Home and Back must always work.
-        if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = WindowInsets.Type.navigationBars()
+        if (Build.VERSION.SDK_INT >= 30) {
+            keepClearOfSystemBars(card)
+        } else if (card) {
+            y = (32 * service.resources.displayMetrics.density).toInt()
+        }
     }
 
-    private fun fullScreen() = baseParams(WindowManager.LayoutParams.MATCH_PARENT)
-
-    private fun topCard() = baseParams(WindowManager.LayoutParams.WRAP_CONTENT).apply {
-        gravity = Gravity.TOP
-        if (Build.VERSION.SDK_INT >= 30) {
-            fitInsetsTypes = WindowInsets.Type.navigationBars() or WindowInsets.Type.statusBars()
+    /**
+     * Home and Back must always work. An accessibility overlay is layered above the system bars,
+     * so Android reports it no bar insets and `fitInsetsTypes` does nothing: the bars have to be
+     * measured here. Before Android 11 full-screen overlays already end at the navigation bar.
+     */
+    @RequiresApi(30)
+    private fun WindowManager.LayoutParams.keepClearOfSystemBars(card: Boolean) {
+        val metrics = windows.currentWindowMetrics
+        val insets = metrics.windowInsets
+        val navigation = insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+        fitInsetsTypes = 0
+        // The bar is at the bottom, or at one side in landscape.
+        width = metrics.bounds.width() - navigation.left - navigation.right
+        x = (navigation.left - navigation.right) / 2
+        if (card) {
+            val top = WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
+            y = insets.getInsetsIgnoringVisibility(top).top
         } else {
-            y = (32 * service.resources.displayMetrics.density).toInt()
+            height = metrics.bounds.height() - navigation.bottom
         }
     }
 
@@ -210,7 +233,7 @@ class OverlayController(
         context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
 
-    private class OverlayWindow(val view: ComposeView, val owner: OverlayLifecycleOwner)
+    private class OverlayWindow(val view: ComposeView, val owner: OverlayLifecycleOwner, val card: Boolean)
 }
 
 /** Compose needs a lifecycle; an overlay window has none of its own. */

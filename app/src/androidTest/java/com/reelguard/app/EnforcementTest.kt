@@ -121,7 +121,8 @@ class EnforcementTest {
         appears(By.text(app.getString(R.string.warning_final_title)), 30_000)
         checkClearOfSystemBars("the 95% panel")
         Screenshots.capture(device, "31-overlay-warning-95")
-        tap(By.text(app.getString(R.string.warning_final_continue)))
+        // With a one-minute allowance the panel lasts three seconds, so it may already be gone.
+        device.findObject(By.text(app.getString(R.string.warning_final_continue)))?.click()
 
         appears(By.text(app.getString(R.string.restriction_title)), 30_000)
         checkClearOfSystemBars("the limit screen")

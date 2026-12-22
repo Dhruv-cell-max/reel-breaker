@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -149,6 +150,11 @@ class ReelGuardAccessibilityService : AccessibilityService(), DeviceActions, Ove
     private fun markProtectionSeen() {
         val app = container ?: return
         if (app.settings.current.setupComplete) app.repository.markProtectionSeen()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        overlays?.relayout()
     }
 
     override fun onInterrupt() {
