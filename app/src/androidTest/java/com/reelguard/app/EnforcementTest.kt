@@ -1,7 +1,15 @@
 package com.reelguard.app
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.UiAutomation
+import android.graphics.Insets
+import android.graphics.Rect
+import android.os.Build
 import android.os.SystemClock
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.annotation.RequiresApi
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,6 +39,9 @@ class EnforcementTest {
     private val app = ApplicationProvider.getApplicationContext<ReelGuardApp>()
     private val device: UiDevice
 
+    /** Collected rather than thrown, so one run reports every overlay that is in the way. */
+    private val problems = mutableListOf<String>()
+
     init {
         // Without this, instrumentation switches every other accessibility service off.
         Configurator.getInstance().uiAutomationFlags = UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES
@@ -46,8 +57,16 @@ class EnforcementTest {
             return used
         }
 
+    private val automation: UiAutomation
+        get() = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+
     @Before
     fun setUp() {
+        // The hardest case for the overlays: Back and Home are buttons that a window can cover.
+        useNavigation("threebutton", mode = "0")
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
         await("data to load") { app.container.loadState.value == LoadState.READY }
         runBlocking(Dispatchers.Main) {
             app.container.pins.set("2468")
@@ -66,6 +85,7 @@ class EnforcementTest {
     fun tearDown() {
         shell("settings delete secure enabled_accessibility_services")
         shell("am force-stop $INSTAGRAM")
+        useNavigation("gestural", mode = "2")
     }
 
     @Test
@@ -96,11 +116,15 @@ class EnforcementTest {
 
         open("reels")
         appears(By.text(app.getString(R.string.warning_first_title)), 90_000)
+        checkClearOfSystemBars("the 80% card", includingStatusBar = true)
         Screenshots.capture(device, "30-overlay-warning-80")
         appears(By.text(app.getString(R.string.warning_final_title)), 30_000)
+        checkClearOfSystemBars("the 95% panel")
+        Screenshots.capture(device, "31-overlay-warning-95")
         tap(By.text(app.getString(R.string.warning_final_continue)))
 
         appears(By.text(app.getString(R.string.restriction_title)), 30_000)
+        checkClearOfSystemBars("the limit screen")
         Screenshots.capture(device, "32-overlay-limit")
         assertEquals("never past the limit", 60_000L, usedMillis)
 
@@ -111,6 +135,51 @@ class EnforcementTest {
         tap(By.res(INSTAGRAM, "clips_tab"))
         appears(By.text(app.getString(R.string.restriction_title)))
         assertEquals(60_000L, usedMillis)
+
+        // The phone's own Home button must work while the limit screen is up.
+        if (Build.VERSION.SDK_INT >= 30) {
+            tapHomeButton()
+            if (!device.wait(Until.gone(By.text(app.getString(R.string.restriction_title))), 10_000)) {
+                problems += "tapping the Home button does nothing while the limit screen is up"
+            }
+        }
+        assertTrue(problems.joinToString("; "), problems.isEmpty())
+    }
+
+    private fun useNavigation(style: String, mode: String) {
+        if (Build.VERSION.SDK_INT < 30) return
+        shell("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.$style")
+        await("$style navigation") { shell("settings get secure navigation_mode").trim() == mode }
+        SystemClock.sleep(3_000) // System UI redraws its bars.
+    }
+
+    private fun checkClearOfSystemBars(what: String, includingStatusBar: Boolean = false) {
+        if (Build.VERSION.SDK_INT < 30) return
+        val (screen, bars) = screenAndBars()
+        val overlay = Rect()
+        automation.windows.single { it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
+            .getBoundsInScreen(overlay)
+        if (overlay.bottom > screen.bottom - bars.bottom) {
+            problems += "$what covers the navigation bar ${overlay.toShortString()}"
+        }
+        if (includingStatusBar && overlay.top < bars.top) {
+            problems += "$what covers the status bar ${overlay.toShortString()}"
+        }
+    }
+
+    /** Where three-button navigation draws Home: the middle of the bottom bar. */
+    @RequiresApi(30)
+    private fun tapHomeButton() {
+        val (screen, bars) = screenAndBars()
+        device.click(screen.centerX(), screen.bottom - bars.bottom / 2)
+    }
+
+    @RequiresApi(30)
+    private fun screenAndBars(): Pair<Rect, Insets> {
+        val metrics = app.getSystemService(WindowManager::class.java).currentWindowMetrics
+        val bars = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+        check(bars.top > 0 && bars.bottom > 0) { "no system bars to check against: $bars" }
+        return metrics.bounds to bars
     }
 
     private fun shell(command: String) = device.executeShellCommand(command)
