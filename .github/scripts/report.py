@@ -101,7 +101,7 @@ def lint():
             if issue.get('severity') in ('Error', 'Fatal'):
                 errors.append(text)
             else:
-                warnings[issue.get('id')] = warnings.get(issue.get('id'), 0) + 1
+                warnings.setdefault(issue.get('id'), []).append(text)
     return errors, warnings
 
 
@@ -114,7 +114,8 @@ def main():
     chunked('error', 'lint errors', lint_errors, 2)
     summary = [f'{m}: {t[0]} tests, {t[1]} failed, {t[2]} skipped' for m, t in sorted(totals.items())]
     if lint_warnings:
-        summary.append('lint warnings: ' + ', '.join(f'{k}={v}' for k, v in sorted(lint_warnings.items())))
+        summary.append('lint warnings: ' + ', '.join(f'{k}={len(v)}' for k, v in sorted(lint_warnings.items())))
+        chunked('notice', 'lint warnings', [w[:300] for v in lint_warnings.values() for w in v], 1)
     for path in sorted(glob.glob('app/build/outputs/apk/*/*.apk')):
         summary.append(f'{path}: {os.path.getsize(path)} bytes')
     annotate('notice', 'summary', '\n'.join(summary) or 'no results')

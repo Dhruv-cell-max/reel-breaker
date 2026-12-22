@@ -13,7 +13,6 @@
     <string name="action_delete">Delete</string>
     <string name="action_agree">I agree</string>
     <string name="action_not_now">Not now</string>
-    <string name="action_next">Next</string>
     <string name="action_retry">Try again</string>
     <string name="load_failed_title">ReelGuard couldn\'t load your data</string>
     <string name="load_failed_body">Nothing was changed or reset. Try again. If it keeps happening, restart your phone.</string>
@@ -24,7 +23,7 @@
     <string name="onboarding_welcome_body">ReelGuard helps you notice how long you spend on Instagram Reels and keep to a limit you choose. It isn\'t here to ban anything, only to make scrolling something you decide to do.</string>
     <string name="onboarding_tracking_title">Only Reels count</string>
     <string name="onboarding_tracking_body">Time is counted only while the full-screen Reels player is on screen. Your feed, messages, search, Explore grid, stories and profiles are never counted. If ReelGuard can\'t tell for sure, it doesn\'t count.</string>
-    <string name="onboarding_tracking_point_warn">A gentle note at 80% and a clear one at 95% of your allowance</string>
+    <string name="onboarding_tracking_point_warn" formatted="false">A gentle note at 80% and a clear one at 95% of your allowance</string>
     <string name="onboarding_tracking_point_block">At 100%, Reels pause until midnight. The rest of Instagram keeps working</string>
     <string name="onboarding_tracking_point_offline">All of this works without internet</string>
     <string name="onboarding_privacy_title">Private by design</string>
@@ -351,7 +350,7 @@
     <string name="permission_disclosure_title">About this permission</string>
     <string name="permission_disclosure_body">ReelGuard uses Android\'s Accessibility API to:\n\n• detect when the Instagram Reels player is on screen\n• count that time and warn you near your limit\n• cover Reels and go back when the limit is reached\n\nIt is limited to Instagram and reads only the internal names of screen elements (never text, messages, passwords, captions or images). The data stays on this phone. You can turn it off at any time in Android settings.</string>
     <string name="permission_notifications_title">Notifications</string>
-    <string name="permission_notifications_body">Warnings at 80% and 95%, and a heads-up if protection stops.</string>
+    <string name="permission_notifications_body" formatted="false">Warnings at 80% and 95%, and a heads-up if protection stops.</string>
     <string name="permission_notifications_allow">Allow notifications</string>
     <string name="permission_battery_title">Unrestricted battery use</string>
     <string name="permission_battery_body">Some phones (Xiaomi, Oppo, Vivo, Realme, Samsung and others) stop background services. Setting ReelGuard to Unrestricted helps protection stay on.</string>

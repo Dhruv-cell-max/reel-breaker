@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -52,7 +53,6 @@ import com.reelguard.core.stats.DayUsage
 import com.reelguard.core.stats.Statistics
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.abs
 
 private const val CHART_DAYS = 14
@@ -200,10 +200,11 @@ private fun UsageChart(days: List<DayUsage>, today: LocalDate) {
             drawLine(line, Offset(x - 2.dp.toPx(), limit), Offset(x + barWidth + 2.dp.toPx(), limit), 2.dp.toPx())
         }
     }
+    val locale = LocalConfiguration.current.locales[0]
     Row(Modifier.fillMaxWidth().padding(vertical = Space.xs)) {
         window.forEach { date ->
             Text(
-                date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

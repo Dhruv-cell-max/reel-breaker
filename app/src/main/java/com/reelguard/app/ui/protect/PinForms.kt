@@ -17,7 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import com.reelguard.app.R
@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun PinForm(onVerified: () -> Unit) {
     val container = LocalContainer.current
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -56,11 +56,11 @@ fun PinForm(onVerified: () -> Unit) {
                 PinCheck.Ok -> null
                 is PinCheck.Wrong ->
                     if (result.triesBeforeLock in 1..3) {
-                        context.getString(R.string.pin_wrong_attempts, result.triesBeforeLock)
+                        resources.getString(R.string.pin_wrong_attempts, result.triesBeforeLock)
                     } else {
-                        context.getString(R.string.pin_wrong)
+                        resources.getString(R.string.pin_wrong)
                     }
-                is PinCheck.Locked -> context.getString(R.string.pin_locked, result.remainingMillis.asDuration())
+                is PinCheck.Locked -> resources.getString(R.string.pin_locked, result.remainingMillis.asDuration())
             }
             if (result == PinCheck.Ok) onVerified()
         }
