@@ -1,0 +1,15 @@
+{
+  "name": "reelguard-analysis-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stateless adaptive analysis for ReelGuard's aggregated daily statistics.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "deploy": "npx wrangler deploy"
+  }
+}
