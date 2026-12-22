@@ -20,6 +20,7 @@ import com.reelguard.app.tracking.WarningModel
 import com.reelguard.app.ui.LocalContainer
 import com.reelguard.app.ui.ReelGuardRoot
 import com.reelguard.app.ui.protect.ChangePinScreen
+import com.reelguard.app.ui.settings.DetectionScreen
 import com.reelguard.app.ui.settings.HistoryScreen
 import com.reelguard.app.ui.theme.ReelGuardTheme
 import com.reelguard.core.tracking.Screen
@@ -229,6 +230,17 @@ class ScreensTest {
         shadowOf(context as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         app.container.notifier.warning(model)
         assertEquals(1, shadowOf(system).allNotifications.size)
+    }
+
+    @Test
+    fun detectionCheckCanRecordEveryElementName() {
+        val app = newInstall()
+        show(app) { DetectionScreen(onBack = {}) }
+
+        click(R.string.detection_capture)
+        await { app.container.detectionLog.captureEndsAt.value > app.clock.wallMillis() }
+        click(R.string.detection_capture)
+        await { app.container.detectionLog.captureEndsAt.value == 0L }
     }
 
     @Test

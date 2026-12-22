@@ -13,6 +13,9 @@ import com.reelguard.core.detection.InstagramIds
 import com.reelguard.core.detection.NodeFact
 import com.reelguard.core.tracking.Screen
 
+/** An upper bound on the elements visited when all names are recorded. */
+private const val MAX_NODES = 2_000
+
 /**
  * Finds out what is in front. Only the package name of the front window is checked for other
  * apps; for Instagram, only the presence, size and selection of named views. No text is read.
@@ -22,7 +25,8 @@ class InstagramScreenReader(private val service: AccessibilityService) {
     private val keyguard = service.getSystemService(KeyguardManager::class.java)
     private val classifier = InstagramClassifier()
 
-    fun read(): ScreenSnapshot {
+    /** @param allNames also list every named element, while the user is troubleshooting. */
+    fun read(allNames: Boolean = false): ScreenSnapshot {
         if (!power.isInteractive || keyguard.isKeyguardLocked) return ScreenSnapshot(Screen.SCREEN_OFF)
         val root = frontRoot() ?: return ScreenSnapshot(Screen.NOT_INSTAGRAM)
         if (root.packageName?.toString() != InstagramIds.PACKAGE) return ScreenSnapshot(Screen.NOT_INSTAGRAM)
@@ -35,8 +39,31 @@ class InstagramScreenReader(private val service: AccessibilityService) {
             is Classification.NotReels -> Screen.INSTAGRAM_OTHER
             is Classification.Uncertain -> Screen.INSTAGRAM_UNCERTAIN
         }
-        return ScreenSnapshot(screen, classification, facts)
+        val layout = if (allNames) namedElements(root, window) else null
+        return ScreenSnapshot(screen, classification, facts, layout)
     }
+
+    /** Each element name on screen once, at its largest. Names, selection and size: never text. */
+    private fun namedElements(root: AccessibilityNodeInfo, window: Rect): List<NodeFact> {
+        val prefix = "${InstagramIds.PACKAGE}:id/"
+        val found = sortedMapOf<String, NodeFact>()
+        val pending = ArrayDeque(listOf(root))
+        var visited = 0
+        while (pending.isNotEmpty() && visited++ < MAX_NODES) {
+            val node = pending.removeFirst()
+            val name = node.viewIdResourceName
+            if (name != null && name.startsWith(prefix) && node.isVisibleToUser) {
+                val fact = node.toFact(name.removePrefix(prefix), window)
+                val known = found[fact.id]
+                val largest = if (known == null || fact.area > known.area) fact else known
+                found[fact.id] = largest.copy(selected = fact.selected || known?.selected == true)
+            }
+            for (index in 0 until node.childCount) node.getChild(index)?.let(pending::add)
+        }
+        return found.values.toList()
+    }
+
+    private val NodeFact.area: Float get() = widthFraction * heightFraction
 
     /** Instagram's home tab, if it is on screen. */
     fun homeTab(): AccessibilityNodeInfo? {

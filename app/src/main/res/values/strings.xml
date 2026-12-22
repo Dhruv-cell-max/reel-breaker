@@ -364,7 +364,7 @@
     <!-- Privacy -->
     <string name="privacy_title">Your data</string>
     <string name="privacy_reads_title">What ReelGuard reads</string>
-    <string name="privacy_reads_body">Only while Instagram is on screen: the internal names, size and selected state of a few screen elements (for example the Reels player or the tab bar). Never text, messages, captions, usernames, passwords, images or screenshots. To notice when you leave Instagram, it also checks which app is in front, but nothing inside it.</string>
+    <string name="privacy_reads_body">Only while Instagram is on screen: the internal names, size and selected state of a few screen elements (for example the Reels player or the tab bar). Never text, messages, captions, usernames, passwords, images or screenshots. To notice when you leave Instagram, it also checks which app is in front, but nothing inside it. While you record element names in Detection check, it reads the names of all of Instagram\'s elements on screen and keeps them in memory only.</string>
     <string name="privacy_stores_title">What stays on this phone</string>
     <string name="privacy_stores_body">Daily Reels totals, session start times and lengths, warnings shown, blocked attempts, allowance changes, raise requests, and the reason and task you wrote for your checkpoint. Your PIN is stored only as a salted, device-bound hash. Backups and device transfer are turned off.</string>
     <string name="privacy_sends_title">What can leave this phone</string>
@@ -389,6 +389,8 @@
     <string name="detection_title">Detection check</string>
     <string name="detection_intro">Use Instagram for a minute, then come back. This list shows how each screen was recognised. It is kept in memory only.</string>
     <string name="detection_empty">Nothing yet. Open Instagram with protection on.</string>
+    <string name="detection_capture">Record all element names</string>
+    <string name="detection_capture_hint">For 10 minutes, when a screen is recognised wrongly. Turn this on, show that screen in Instagram, then come back and copy the report. Names and sizes only, never text.</string>
     <string name="detection_copy">Copy diagnostic report</string>
     <string name="detection_copied">Report copied. It contains element names only, never text.</string>
     <string name="detection_health">Current state</string>

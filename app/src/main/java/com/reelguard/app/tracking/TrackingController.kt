@@ -20,6 +20,8 @@ data class ScreenSnapshot(
     val screen: Screen,
     val classification: Classification? = null,
     val facts: List<NodeFact> = emptyList(),
+    /** Every named element on screen; only read while the user records them for troubleshooting. */
+    val layout: List<NodeFact>? = null,
 )
 
 data class RestrictionModel(

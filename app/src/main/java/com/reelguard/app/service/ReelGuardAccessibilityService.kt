@@ -32,6 +32,9 @@ private const val TICK_MILLIS = 1_000L
 private const val EVENT_DELAY_MILLIS = 150L
 private const val HEARTBEAT_MILLIS = 15 * 60_000L
 
+/** Listing every element walks the whole window, so not on every pass. */
+private const val LAYOUT_INTERVAL_MILLIS = 1_500L
+
 /** Ticks to keep watching after Instagram leaves the front, in case it comes straight back. */
 private const val MAX_IDLE_TICKS = 30
 
@@ -51,6 +54,7 @@ class ReelGuardAccessibilityService : AccessibilityService(), DeviceActions, Ove
 
     private var idleTicks = 0
     private var eventPending = false
+    private var lastLayoutAt = 0L
 
     private val tick = Runnable { evaluate() }
     private val eventCheck = Runnable {
@@ -132,7 +136,7 @@ class ReelGuardAccessibilityService : AccessibilityService(), DeviceActions, Ove
         val controller = controller ?: return
         handler.removeCallbacks(tick)
         val screen = try {
-            val snapshot = reader.read()
+            val snapshot = reader.read(allNames = layoutDue())
             controller.onSnapshot(snapshot)
             snapshot.screen
         } catch (e: RuntimeException) {
@@ -145,6 +149,16 @@ class ReelGuardAccessibilityService : AccessibilityService(), DeviceActions, Ove
         if (inFront || (screen != Screen.SCREEN_OFF && idleTicks < MAX_IDLE_TICKS)) {
             handler.postDelayed(tick, TICK_MILLIS)
         }
+    }
+
+    private fun layoutDue(): Boolean {
+        val app = container ?: return false
+        val now = SystemClock.elapsedRealtime()
+        if (!app.detectionLog.capturing(app.clock.wallMillis()) || now - lastLayoutAt < LAYOUT_INTERVAL_MILLIS) {
+            return false
+        }
+        lastLayoutAt = now
+        return true
     }
 
     private fun markProtectionSeen() {

@@ -103,8 +103,15 @@ class EnforcementTest {
         SystemClock.sleep(5_000)
         assertEquals("the home feed is not counted", 0L, usedMillis)
 
-        // A shared Reel opened from a message counts; the conversation itself does not.
+        // While troubleshooting, names ReelGuard has never heard of are recorded too.
+        recordElementNames(true)
         open("direct")
+        SystemClock.sleep(3_000)
+        val recorded = app.container.detectionLog.entries.value.flatMap { it.snapshot.layout.orEmpty() }
+        assertTrue("recorded ${recorded.map { it.id }.distinct()}", recorded.any { it.id == "open_shared_reel" })
+        recordElementNames(false)
+
+        // A shared Reel opened from a message counts; the conversation itself does not.
         tap(By.res(INSTAGRAM, "open_shared_reel"))
         await("the shared reel to be counted") { usedMillis >= 3_000 }
         device.pressBack()
@@ -184,6 +191,10 @@ class EnforcementTest {
     }
 
     private fun shell(command: String) = device.executeShellCommand(command)
+
+    private fun recordElementNames(on: Boolean) = instrumentation.runOnMainSync {
+        app.container.detectionLog.setCapture(on, System.currentTimeMillis())
+    }
 
     private fun open(screen: String) {
         shell("am start -W -n $INSTAGRAM/.MainActivity --es screen $screen")

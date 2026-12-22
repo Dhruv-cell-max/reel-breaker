@@ -25,6 +25,7 @@ import com.reelguard.app.ui.components.LabeledRow
 import com.reelguard.app.ui.components.Note
 import com.reelguard.app.ui.components.SecondaryButton
 import com.reelguard.app.ui.components.SectionCard
+import com.reelguard.app.ui.components.SwitchRow
 import com.reelguard.app.ui.components.TopBar
 import com.reelguard.app.ui.format.asTimeOfDay
 import com.reelguard.app.ui.theme.Space
@@ -41,6 +42,7 @@ fun DetectionScreen(onBack: () -> Unit) {
     val messages = LocalMessages.current
     val settings by container.settings.state.collectAsStateWithLifecycle()
     val entries by container.detectionLog.entries.collectAsStateWithLifecycle()
+    val captureEndsAt by container.detectionLog.captureEndsAt.collectAsStateWithLifecycle()
     val copied = stringResource(R.string.detection_copied)
 
     Column(Modifier.fillMaxSize()) {
@@ -64,6 +66,14 @@ fun DetectionScreen(onBack: () -> Unit) {
                 }
             }
             item { Note(stringResource(R.string.detection_intro)) }
+            item {
+                SwitchRow(
+                    title = stringResource(R.string.detection_capture),
+                    subtitle = stringResource(R.string.detection_capture_hint),
+                    checked = captureEndsAt > container.clock.wallMillis(),
+                    onCheckedChange = { on -> container.detectionLog.setCapture(on, container.clock.wallMillis()) },
+                )
+            }
             item {
                 SecondaryButton(stringResource(R.string.detection_copy), enabled = entries.isNotEmpty(), onClick = {
                     val instagram = Permissions.instagram(context)
