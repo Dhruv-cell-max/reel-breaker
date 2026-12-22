@@ -1,6 +1,6 @@
 # ReelGuard progress report
 
-Updated 22 December 2026, about 09:35 UTC.
+Updated 22 December 2026, about 10:00 UTC.
 
 **The project is not complete.** The app builds, and its unit tests and emulator test pass in CI.
 It has never run on a real phone or against the real Instagram app.
@@ -33,7 +33,14 @@ been verified on a physical device.
 
 ## Features currently being implemented
 
-- **Visual review of the screens** using screenshots from the emulator.
+Pushed, waiting for its first CI run:
+
+- **Fix: sound after the limit.** In "all of Instagram" mode ReelGuard only covered the Reel and
+  relied on audio focus to silence it, which Android 15+ can refuse. It now leaves the Reels player
+  in both modes. New unit test in `RestrictionTest.kt`. The audio problem itself was found by
+  reading Android's documentation, not observed on a device.
+- **Visual review of the screens.** `ScreenshotTour.kt` walks through the app on the CI emulator and
+  captures each screen. The pictures have not been reviewed yet.
 
 ## Features remaining
 

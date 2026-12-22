@@ -79,6 +79,8 @@ show what Instagram's current layout looks like.
   [`InstagramClassifier.kt`](core/src/main/kotlin/com/reelguard/core/detection/InstagramClassifier.kt)).
   An update can rename them. ReelGuard then stops counting instead of blocking the wrong thing, and
   tells you.
+- **Sound after the limit.** ReelGuard stops a Reel by leaving it. If an Instagram update ever
+  prevents that, the screen stays covered, but on Android 15 or newer you may still hear the Reel.
 - **It is a commitment aid, not a lock.** You can switch the service off, uninstall the app, clear
   its data, or move the phone's date forward to get a fresh day.
 - **Only the main Instagram app** (`com.instagram.android`) is covered, not Instagram Lite, the

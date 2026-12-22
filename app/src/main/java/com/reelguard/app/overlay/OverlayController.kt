@@ -185,7 +185,8 @@ class OverlayController(
         }
     }
 
-    // Taking audio focus makes Instagram pause the Reel that is behind the limit screen.
+    // Taking audio focus asks Instagram to pause a Reel behind the limit screen. Android 15+ can
+    // refuse the request, so TrackingController does not rely on it: it also leaves the player.
     private fun pausePlayback() {
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(

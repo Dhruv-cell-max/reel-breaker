@@ -91,5 +91,22 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
           script: bash .github/scripts/emulator-tests.sh
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore
+      - name: Hand back the screenshots
+        if: always() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d shots ] || exit 0
+          mogrify -resize 40% shots/*.png || true
+          zip -qr shots.zip shots
+          .github/scripts/publish-blob.sh shots.zip screenshots

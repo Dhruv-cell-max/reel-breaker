@@ -70,6 +70,15 @@ class EnforcementTest {
 
     @Test
     fun countsOnlyReelsWarnsAndThenBlocksThem() {
+        try {
+            walkThroughOneAllowance()
+        } catch (failure: Throwable) {
+            Screenshots.capture(device, "99-enforcement-failure")
+            throw failure
+        }
+    }
+
+    private fun walkThroughOneAllowance() {
         open("home")
         SystemClock.sleep(5_000)
         assertEquals("the home feed is not counted", 0L, usedMillis)
@@ -86,10 +95,13 @@ class EnforcementTest {
         assertEquals("messages are not counted", afterViewer, usedMillis)
 
         open("reels")
-        appears(By.text(app.getString(R.string.warning_final_title)), 90_000)
+        appears(By.text(app.getString(R.string.warning_first_title)), 90_000)
+        Screenshots.capture(device, "30-overlay-warning-80")
+        appears(By.text(app.getString(R.string.warning_final_title)), 30_000)
         tap(By.text(app.getString(R.string.warning_final_continue)))
 
         appears(By.text(app.getString(R.string.restriction_title)), 30_000)
+        Screenshots.capture(device, "32-overlay-limit")
         assertEquals("never past the limit", 60_000L, usedMillis)
 
         // The service already left the Reels tab behind the limit screen.

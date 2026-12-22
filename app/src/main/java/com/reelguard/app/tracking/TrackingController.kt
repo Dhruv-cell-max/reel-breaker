@@ -129,7 +129,7 @@ class TrackingController(
         val inInstagram = snapshot.screen != Screen.NOT_INSTAGRAM && snapshot.screen != Screen.SCREEN_OFF
         val target = result.restrictTarget
         when {
-            target != null -> enforce(target, result, now)
+            target != null -> enforce(target, snapshot.screen, result, now)
             !inInstagram -> clearOverlays()
             else -> {
                 exitAttempts = 0
@@ -216,18 +216,23 @@ class TrackingController(
         }
     }
 
-    private fun enforce(target: RestrictTarget, result: EngineResult, now: Long) {
+    private fun enforce(target: RestrictTarget, screen: Screen, result: EngineResult, now: Long) {
         onWarningDismissed()
         val wholeApp = target == RestrictTarget.INSTAGRAM
         overlay.showRestriction(restrictionModel(result, exitFailed = !wholeApp && exitAttempts >= MAX_EXIT_ATTEMPTS))
-        if (wholeApp) return
 
+        // Covering a Reel does not stop it, and Android 15+ can refuse audio focus to an app that is
+        // not on screen. So the player is always left, also when all of Instagram is paused.
+        if (screen != Screen.REELS_TAB && screen != Screen.REELS_VIEWER) {
+            exitAttempts = 0
+            return
+        }
         val last = lastExitAt
         if (exitAttempts < MAX_EXIT_ATTEMPTS && (last == null || now - last >= EXIT_COOLDOWN_MILLIS)) {
             exitAttempts++
             lastExitAt = now
             // Leave the player: select Home from the Reels tab, or go back from a viewer.
-            if (target != RestrictTarget.REELS_TAB || !actions.openInstagramHomeTab()) actions.pressBack()
+            if (screen != Screen.REELS_TAB || !actions.openInstagramHomeTab()) actions.pressBack()
         }
     }
 

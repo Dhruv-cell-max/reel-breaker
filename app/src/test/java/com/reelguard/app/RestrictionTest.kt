@@ -92,6 +92,18 @@ class RestrictionTest {
     }
 
     @Test
+    fun wholeAppModeStillLeavesThePlayerSoTheReelStops() {
+        install.container.settings.update { it.copy(scope = RestrictionScope.WHOLE_INSTAGRAM) }
+        tracker.watch(Screen.REELS_TAB, 70)
+        assertTrue(tracker.actions.homeTabPresses >= 1)
+
+        tracker.watch(Screen.INSTAGRAM_OTHER, 2)
+        tracker.watch(Screen.REELS_VIEWER, 2)
+        assertTrue(tracker.actions.backPresses >= 1)
+        assertTrue(requireNotNull(tracker.overlay.restriction).wholeInstagram)
+    }
+
+    @Test
     fun aNewDayStartsAFreshAllowance() {
         tracker.watch(Screen.REELS_TAB, 70)
         tracker.controller.onRestrictionContinue()
