@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.lifecycle.ViewModel
@@ -230,7 +231,7 @@ fun CheckpointScreen(
                     )
                     Note(stringResource(R.string.checkpoint_reflect_hint))
                     val missing = CheckpointRules.MIN_REFLECTION_CHARS - model.reflection.trim().length
-                    if (missing > 0) Note(stringResource(R.string.checkpoint_reflect_min, missing))
+                    if (missing > 0) Note(pluralStringResource(R.plurals.checkpoint_reflect_min, missing, missing))
                     SecondaryButton(
                         stringResource(R.string.action_continue),
                         enabled = CheckpointRules.reflectionAccepted(model.reflection),

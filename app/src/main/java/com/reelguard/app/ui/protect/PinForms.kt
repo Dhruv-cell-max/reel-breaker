@@ -56,7 +56,11 @@ fun PinForm(onVerified: () -> Unit) {
                 PinCheck.Ok -> null
                 is PinCheck.Wrong ->
                     if (result.triesBeforeLock in 1..3) {
-                        resources.getString(R.string.pin_wrong_attempts, result.triesBeforeLock)
+                        resources.getQuantityString(
+                            R.plurals.pin_wrong_attempts,
+                            result.triesBeforeLock,
+                            result.triesBeforeLock,
+                        )
                     } else {
                         resources.getString(R.string.pin_wrong)
                     }

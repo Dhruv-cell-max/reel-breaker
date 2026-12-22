@@ -288,7 +288,8 @@ class Tracker(private val install: TestInstall) {
             elapsedMillis = { install.clock.elapsed },
             overlay = overlay,
             actions = actions,
-            notifier = notifier,
+            // Qualified: inside run {}, a bare "notifier" would be the container's real one.
+            notifier = this@Tracker.notifier,
             log = detectionLog,
             instagramVersion = 1,
         )

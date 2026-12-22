@@ -27,8 +27,21 @@ jobs:
           cache: gradle
       - name: Analysis service tests
         run: cd analysis-service && node --test
+      # Optional. Without these secrets the APK is signed with a throwaway debug key (see README).
+      - name: Use your own signing key, if configured
+        env:
+          KEYSTORE_BASE64: ${{ secrets.REELGUARD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/reelguard.keystore"
+            echo "REELGUARD_KEYSTORE_FILE=$RUNNER_TEMP/reelguard.keystore" >> "$GITHUB_ENV"
+          fi
       - name: Build, unit tests and lint
         shell: bash
+        env:
+          REELGUARD_KEYSTORE_PASSWORD: ${{ secrets.REELGUARD_KEYSTORE_PASSWORD }}
+          REELGUARD_KEY_ALIAS: ${{ secrets.REELGUARD_KEY_ALIAS }}
+          REELGUARD_KEY_PASSWORD: ${{ secrets.REELGUARD_KEY_PASSWORD }}
         run: |
           ./gradlew --continue --stacktrace :core:test :app:testDebugUnitTest :app:lintDebug \
             :app:assembleDebug :app:assembleRelease :testapps:fake-instagram:assembleDebug 2>&1 | tee gradle.log

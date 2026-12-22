@@ -51,7 +51,10 @@
     <string name="pin_too_short">Use at least 4 characters</string>
     <string name="pin_mismatch">The two entries don\'t match</string>
     <string name="pin_wrong">That doesn\'t match</string>
-    <string name="pin_wrong_attempts">That doesn\'t match. %1$d more tries before a short pause.</string>
+    <plurals name="pin_wrong_attempts">
+        <item quantity="one">That doesn\'t match. %1$d more try before a short pause.</item>
+        <item quantity="other">That doesn\'t match. %1$d more tries before a short pause.</item>
+    </plurals>
     <string name="pin_locked">Too many tries. Wait %1$s.</string>
     <string name="setup_pin_recovery_note">Forgot it later? You can set a new one after a 24-hour wait.</string>
     <string name="setup_checkpoint_title">Your commitment checkpoint</string>
@@ -170,10 +173,6 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <plurals name="sessions_count">
-        <item quantity="one">%1$d session</item>
-        <item quantity="other">%1$d sessions</item>
-    </plurals>
     <string name="statistics_history">Daily history</string>
     <string name="statistics_history_empty">Your history will appear here after your first tracked day.</string>
     <string name="statistics_within">Within limit</string>
@@ -205,7 +204,7 @@
     <string name="insights_measured">Measured on this phone</string>
     <string name="insights_measured_empty">Not enough tracked days yet. Facts appear after your first full day.</string>
     <string name="insights_fact_average">You averaged %1$s of Reels a day over the last week.</string>
-    <string name="insights_fact_within">Days within your limit this week: %1$d of %2$d tracked.</string>
+    <string name="insights_fact_within">Tracked days within your limit this week: %1$d of %2$d.</string>
     <string name="insights_fact_streak">Current streak within your limit: %1$s.</string>
     <string name="insights_fact_requests">Requests to raise your limit this week: %1$d. Requests you stepped back from: %2$d.</string>
     <string name="insights_fact_reductions">Times you lowered your limit in the last four weeks: %1$d.</string>
@@ -308,14 +307,17 @@
     <string name="checkpoint_change_heading">Making your checkpoint easier</string>
     <string name="checkpoint_why_title">Remember why</string>
     <string name="checkpoint_why_today">Today you\'ve watched %1$s of %2$s.</string>
-    <string name="checkpoint_why_requests">This is request number %1$d today.</string>
+    <string name="checkpoint_why_requests">Requests today, including this one: %1$d.</string>
     <string name="checkpoint_task_title">Your task first</string>
     <string name="checkpoint_task_start">Start the %1$s timer</string>
     <string name="checkpoint_task_running">Go do it. The timer keeps running if you leave.</string>
     <string name="checkpoint_task_done_button">I\'ve done it</string>
     <string name="checkpoint_reflect_title">Why more time right now?</string>
     <string name="checkpoint_reflect_hint">A sentence or two, just for you. It isn\'t saved or sent.</string>
-    <string name="checkpoint_reflect_min">%1$d more characters</string>
+    <plurals name="checkpoint_reflect_min">
+        <item quantity="one">%1$d more character</item>
+        <item quantity="other">%1$d more characters</item>
+    </plurals>
     <string name="checkpoint_pause_title">Take a breath</string>
     <string name="checkpoint_pause_body">Decide in %1$s. Keeping your limit is always a fine choice.</string>
     <string name="checkpoint_pause_ready">Still want it?</string>
