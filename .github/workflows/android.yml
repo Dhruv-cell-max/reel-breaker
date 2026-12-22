@@ -1,0 +1,65 @@
+name: Android CI
+
+on:
+  push:
+    branches: ['arena/**']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Discover toolchain and latest library versions
+        run: |
+          python3 - <<'PY'
+          import os, re, urllib.request, json, glob
+          def get(u):
+              return urllib.request.urlopen(u, timeout=30).read().decode()
+          def stable(meta):
+              vs = re.findall(r'<version>([^<]+)</version>', meta)
+              good = [v for v in vs if not re.search(r'(?i)alpha|beta|rc|dev|snapshot|M\d', v)]
+              def key(v):
+                  return [int(x) for x in re.findall(r'\d+', v)]
+              return sorted(good, key=key)[-4:]
+          G = 'https://dl.google.com/dl/android/maven2/'
+          C = 'https://repo1.maven.org/maven2/'
+          items = [(G, 'com/android/tools/build/gradle'),
+                   (G, 'androidx/compose/compose-bom'), (G, 'androidx/compose/material3/material3'),
+                   (G, 'androidx/room/room-runtime'), (G, 'androidx/datastore/datastore-preferences'),
+                   (G, 'androidx/work/work-runtime-ktx'), (G, 'androidx/activity/activity-compose'),
+                   (G, 'androidx/lifecycle/lifecycle-runtime-compose'), (G, 'androidx/core/core-ktx'),
+                   (G, 'androidx/navigation/navigation-compose'), (G, 'androidx/core/core-splashscreen'),
+                   (G, 'androidx/test/ext/junit'), (G, 'androidx/test/runner'),
+                   (C, 'org/jetbrains/kotlin/kotlin-gradle-plugin'),
+                   (C, 'com/google/devtools/ksp/symbol-processing-api'),
+                   (C, 'org/jetbrains/kotlinx/kotlinx-coroutines-android'),
+                   (C, 'org/robolectric/robolectric'), (C, 'junit/junit')]
+          out = []
+          for base, path in items:
+              try:
+                  out.append(path + ' = ' + ' '.join(stable(get(base + path + '/maven-metadata.xml'))))
+              except Exception as e:
+                  out.append(path + ' ERR ' + str(e))
+          try:
+              g = json.loads(get('https://services.gradle.org/versions/current'))
+              out.append('gradle current = ' + g['version'] + ' ' + g.get('checksumUrl', ''))
+              out.append('gradle sha256 = ' + get(g['checksumUrl']).strip())
+          except Exception as e:
+              out.append('gradle ERR ' + str(e))
+          sdk = os.environ.get('ANDROID_HOME', '')
+          out.append('ANDROID_HOME=' + sdk)
+          out.append('platforms: ' + ' '.join(sorted(os.listdir(sdk + '/platforms'))))
+          out.append('build-tools: ' + ' '.join(sorted(os.listdir(sdk + '/build-tools'))))
+          msg = '%0A'.join(out)
+          print('::notice title=probe::' + msg)
+          PY
+          (java -version 2>&1; ls /usr/lib/jvm; which gradle; gradle --version | head -5) | awk '{printf "%s%%0A", $0}' | sed 's/^/::notice title=java::/'
+      - run: echo "artifact download probe" > probe.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: probe.txt
+          retention-days: 1
