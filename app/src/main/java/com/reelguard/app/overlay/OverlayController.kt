@@ -187,9 +187,9 @@ class OverlayController(
     }
 
     /**
-     * Home and Back must always work. An accessibility overlay is layered above the system bars,
-     * so Android reports it no bar insets and `fitInsetsTypes` does nothing: the bars have to be
-     * measured here. Before Android 11 full-screen overlays already end at the navigation bar.
+     * Home and Back must always work. An accessibility overlay is layered above the system bars, and
+     * `fitInsetsTypes` did not keep it off them in the emulator test, so the bars are measured here.
+     * Before Android 11 the card is only moved down a fixed amount; overlays are untested there.
      */
     @RequiresApi(30)
     private fun WindowManager.LayoutParams.keepClearOfSystemBars(card: Boolean) {

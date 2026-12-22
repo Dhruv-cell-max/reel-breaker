@@ -69,8 +69,12 @@ Then choose your allowance, a PIN or password, and your checkpoint.
 
 Use Instagram for a minute (Reels, feed, messages, stories), then open
 **Settings → Detection check**. Reels screens should be listed as Reels and nothing else should.
-If something is wrong, **Copy diagnostic report** gives element names and sizes (never text) that
-show what Instagram's current layout looks like.
+
+If something is wrong, turn on **Record all element names**, show that screen in Instagram again,
+then tap **Copy diagnostic report**. It lists element names and sizes (never text), including ones
+ReelGuard doesn't know yet, which is what a fix needs.
+
+**[DEVICE_TEST.md](DEVICE_TEST.md)** is a step-by-step test of everything on your own phone.
 
 ## Limits you should know about
 
@@ -82,7 +86,8 @@ show what Instagram's current layout looks like.
 - **Sound after the limit.** ReelGuard stops a Reel by leaving it. If an Instagram update ever
   prevents that, the screen stays covered, but on Android 15 or newer you may still hear the Reel.
 - **It is a commitment aid, not a lock.** You can switch the service off, uninstall the app, clear
-  its data, or move the phone's date forward to get a fresh day.
+  its data, or move the phone's date forward to get a fresh day. Moving the clock forward also
+  skips a PIN lock-out, the PIN reset wait and the checkpoint timers.
 - **Only the main Instagram app** (`com.instagram.android`) is covered, not Instagram Lite, the
   website or other short-video apps.
 - **Forgot your PIN?** You can set a new one after a 24-hour wait.
@@ -92,9 +97,10 @@ show what Instagram's current layout looks like.
 
 Android delivers only Instagram's events to the service. ReelGuard reads the names, sizes and
 selection of a few screen elements, never text, messages, passwords, captions or images. To notice
-that you left Instagram it also checks which app is in front, but nothing inside it. Records stay on
-the phone, with Android backup and device transfer turned off. The PIN is stored as a salted
-PBKDF2 hash bound to a hardware-backed key where the phone has one.
+that you left Instagram it also checks which app is in front, but nothing inside it. Only while you
+turn on **Record all element names** does it note the names of all of Instagram's elements, in
+memory. Records stay on the phone, with Android backup and device transfer turned off. The PIN is
+stored as a salted PBKDF2 hash bound to a hardware-backed key where the phone has one.
 
 If you turn online analysis on, only daily totals are sent, to an address you choose. You can see
 the exact request under **Settings → Online analysis**.

@@ -1,13 +1,14 @@
 # ReelGuard progress report
 
-Updated 22 December 2026, about 10:00 UTC.
+Updated 22 December 2026, about 15:20 UTC.
 
 **The project is not complete.** The app builds, and its unit tests and emulator test pass in CI.
 It has never run on a real phone or against the real Instagram app.
 
 - Repository: `Dhruv-cell-max/reel-breaker`
 - Branch: **`arena/59b7a46a-reel-breaker`** (all the work is here)
-- `main` still holds only the original one-line README. Nothing has been merged.
+- Pull request: [#1](https://github.com/Dhruv-cell-max/reel-breaker/pull/1), open. `main` still holds
+  only the original one-line README.
 
 ## Features completed
 
@@ -16,37 +17,35 @@ been verified on a physical device.
 
 - **Reels detection** from Instagram's internal view names, through an accessibility service that
   only receives Instagram's events. Stories, feed, messages, search and profiles are not counted.
-  When it can't tell, it doesn't count, and it reports the problem.
+  When it can't tell, it doesn't count.
 - **Time accounting:** daily allowance, midnight reset, sessions, clock and time-zone handling,
   recovery after the app restarts.
 - **Warnings** at 80% and 95%, on screen and optionally as notifications.
 - **Blocking at the limit:** overlay plus leaving Reels; optional "all of Instagram" mode.
+- **Overlays keep off the navigation bar**, so Back, Home and Recents work over the limit screen.
+  Until 22 December they covered it. Checked on the Android 15 emulator only.
 - **Allowance control:** lowering applies at once; raising needs PIN, optional task, written reason
   and a pause, and starts the next day unless changed.
 - **PIN:** salted hash bound to the Android Keystore, lock-out after repeated failures, 24-hour
   recovery.
 - **Screens:** onboarding, setup, permissions, dashboard, statistics, day detail, insights,
-  settings, history (with delete), detection check, privacy, about, warning previews.
+  settings, history (with delete), detection check, privacy, about, warning previews. Screenshots
+  from the CI emulator have been reviewed.
+- **Troubleshooting:** detection check, copyable report, and **Record all element names** for
+  Instagram layouts ReelGuard doesn't recognise.
 - **Notifications** if protection is switched off or Instagram can't be recognised.
 - **Optional online analysis:** app side and stateless service (Node or Cloudflare Workers).
-- **Docs:** `README.md` and `analysis-service/README.md`.
+- **Docs:** `README.md`, `DEVICE_TEST.md` and `analysis-service/README.md`.
 
 ## Features currently being implemented
 
-Pushed, waiting for its first CI run:
-
-- **Fix: sound after the limit.** In "all of Instagram" mode ReelGuard only covered the Reel and
-  relied on audio focus to silence it, which Android 15+ can refuse. It now leaves the Reels player
-  in both modes. New unit test in `RestrictionTest.kt`. The audio problem itself was found by
-  reading Android's documentation, not observed on a device.
-- **Visual review of the screens.** `ScreenshotTour.kt` walks through the app on the CI emulator and
-  captures each screen. The pictures have not been reviewed yet.
+Nothing is half-finished.
 
 ## Features remaining
 
-- Try the app on your phone with real Instagram. This is the largest risk: the view names it relies
-  on come from public open-source projects and may not match your Instagram version.
-- Review the screens on your own phone.
+- **Run [DEVICE_TEST.md](DEVICE_TEST.md) on your phone with real Instagram.** This is the largest
+  risk: the view names ReelGuard relies on come from public open-source projects and may not match
+  your Instagram version.
 - A stable release signing key (needs your repository secrets; steps are in the README).
 - Deploy the analysis service, if you want it (needs your own hosting). No default address is set.
 - Only if you want it on Google Play: developer account, accessibility declaration, privacy policy.
@@ -55,6 +54,23 @@ Pushed, waiting for its first CI run:
 
 If your original brief asked for anything not listed above, treat it as not done. The brief is not
 stored in this repository.
+
+## Known issues
+
+Found by reading the code and the emulator screenshots. None is fixed.
+
+1. A renamed Reels player could go unnoticed without a warning: if no tab reports itself selected
+   (which can happen just after Instagram starts), the Reels tab is read as "Not Reels: other".
+   Test 6 in `DEVICE_TEST.md` would show it.
+2. A story opened on top of a Reel would be counted if Instagram keeps the player underneath
+   visible to accessibility. Test 10 checks this.
+3. PIN lock-out, the PIN reset wait and the checkpoint timers use the phone's clock, so moving the
+   time forward skips them.
+4. If ReelGuard can't load its stored data, nothing is enforced until you open the app and tap
+   **Try again**, and no notification warns you.
+5. Small layout faults: no gap between the PIN field and **Continue**, or between the analysis
+   address field and **Save**; on the onboarding permissions page, the page dots overlap the third
+   card.
 
 ## Project structure
 
@@ -71,8 +87,8 @@ app/                      Android app
     data/  security/      Room, DataStore, PIN
     analysis/  notifications/  permissions/
     ui/                   Jetpack Compose screens
-  src/test/               32 unit and UI tests (Robolectric)
-  src/androidTest/        1 emulator test
+  src/test/               38 unit and UI tests (Robolectric)
+  src/androidTest/        emulator enforcement test and screenshot walk-through
 analysis-service/         Optional analysis API and 7 tests
 testapps/fake-instagram/  TEST ONLY. Uses Instagram's package name: emulator only, never a phone
 .github/workflows/        Android CI
@@ -84,7 +100,9 @@ testapps/fake-instagram/  TEST ONLY. Uses Instagram's package name: emulator onl
 - The only thing that makes time count is the view `clips_viewer_view_pager` covering most of the
   screen. All view names are in `core/.../detection/InstagramClassifier.kt`.
 - Overlays are accessibility overlays, so no "draw over other apps" permission is needed. They never
-  take focus and leave the navigation bar uncovered.
+  take focus. `fitInsetsTypes` had no effect on them in the emulator, so `OverlayController` measures
+  the system bars itself. Full-screen overlays stop short of the navigation bar but cover the status
+  bar.
 - Gaps of more than 5 seconds between observations are never counted.
 - A raise can only be created with a `CheckpointPass`, which only `:core` can construct.
 - No cloud backup. Online analysis is off by default, HTTPS only, sends daily totals only, and the
@@ -96,39 +114,44 @@ testapps/fake-instagram/  TEST ONLY. Uses Instagram's package name: emulator onl
 
 ## Build and testing status
 
+[CI run 51089375537](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51089375537),
+commit `d756f37`:
+
 | Check | Status |
 | --- | --- |
-| `:core` unit tests | 60/60 pass (CI run 51020083928, commit `4164732`) |
-| `:app` unit and UI tests | 32/32 pass (same run) |
+| `:core` unit tests | 60/60 pass |
+| `:app` unit and UI tests | 38/38 pass |
 | Analysis service tests | 7/7 pass |
 | Android lint | no errors; 1 warning (`OldTargetApi`) |
 | Debug and release APK | build; release is about 2 MB |
 | Release APK inspection | v2 signature verifies, `com.reelguard.app` 1.0.0, not debuggable, backups off |
-| Emulator test (Android 15, fake Instagram) | 1/1 passes (same run) |
+| Emulator enforcement test (Android 15, three-button navigation, fake Instagram) | passes |
+| Screenshot walk-through | completes |
+| Overlays with gesture navigation, in landscape, on rotation | **not tested** |
+| Any Android version other than 15, on a device or emulator | **not tested** |
 | Real phone, real Instagram | **not tested** |
 
-The APK is signed with a temporary debug key. It is in the `reelguard-build` artifact of each CI
-run, at `app/build/outputs/apk/release/app-release.apk`.
+The APK is signed with a temporary debug key that changes on every run. It is in the
+`reelguard-build` artifact, at `app/build/outputs/apk/release/app-release.apk`.
 
 ## Errors and blockers
 
 - No open build or test errors.
+- Resolved: the overlay fault above, first reproduced in
+  [run 51086510806](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51086510806).
 - Resolved: the emulator job failed twice with `429 Too Many Requests` from Maven Central. CI now
   tries Google's Maven Central mirror first (`settings.gradle.kts`, only when `CI` is set).
 - **Blocker:** testing with the real Instagram app needs your phone.
 
 ## Exact next steps
 
-1. Download the APK: **Actions** tab, latest successful run, artifact `reelguard-build`,
-   `app/build/outputs/apk/release/app-release.apk`.
-2. Install with `adb install -r app-release.apk`. See `README.md` for Play Protect and
-   "restricted settings".
-3. On the phone, use Instagram for a minute, then open **Settings → Detection check**. If Reels are
-   not recognised, tap **Copy diagnostic report** and share it. Then update `InstagramIds`, the fake
-   app's ids and the tests to match.
-4. Check the warnings and the limit screen with a 1–2 minute allowance.
-5. Set up your signing key before relying on the app, so updates keep your history.
-6. When satisfied, merge the branch into `main`.
+1. If you want to keep using the app afterwards, set up your own signing key first
+   ([README](README.md#signing-with-your-own-key)), so later builds update it without losing
+   history.
+2. Follow [DEVICE_TEST.md](DEVICE_TEST.md).
+3. For any failed test, send the report described at the end of that file. If Instagram's names
+   differ, update `InstagramIds`, the fake app's ids and the tests to match.
+4. When satisfied, merge pull request #1.
 
 To resume with a coding agent: point it at branch `arena/59b7a46a-reel-breaker` and this file, and
 paste your original brief again.
