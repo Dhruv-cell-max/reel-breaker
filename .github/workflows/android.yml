@@ -2,50 +2,52 @@ name: Android CI
 
 on:
   push:
-    branches: ['arena/**']
+    branches: [main, 'arena/**']
+  pull_request:
 
 permissions:
-  contents: read
+  # Write is used only to hand the built APK back as an unreferenced git blob (see publish-blob.sh).
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  probe:
+  build:
+    name: Build, unit tests and lint
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - name: Generate official Gradle wrapper and read test library versions
+          cache: gradle
+      - name: Analysis service tests
+        run: cd analysis-service && node --test
+      - name: Build, unit tests and lint
+        shell: bash
         run: |
-          mkdir w && cd w && touch settings.gradle
-          gradle wrapper --gradle-version 9.9.4 --distribution-type bin -q
-          sha256sum gradle/wrapper/gradle-wrapper.jar gradlew
-          echo "::notice title=wrapper-props::$(cat gradle/wrapper/gradle-wrapper.properties | awk '{printf "%s%%0A", $0}')"
-          base64 -w0 gradle/wrapper/gradle-wrapper.jar > ../jar.b64
-          base64 -w0 gradlew > ../gradlew.b64
-          base64 -w0 gradlew.bat > ../bat.b64
-          cd ..
-          split -b 50000 jar.b64 jar.part.
-          split -b 50000 gradlew.b64 gradlew.part.
-          split -b 50000 bat.b64 bat.part.
-          i=0; for f in jar.part.* gradlew.part.* bat.part.*; do echo "::notice title=b64-$f::$(cat $f)"; i=$((i+1)); [ $i -ge 9 ] && break; done
-          ls -la *.part.*
-      - name: Test library versions
-        run: |
-          python3 - <<'PY'
-          import re, urllib.request
-          def get(u): return urllib.request.urlopen(u, timeout=30).read().decode()
-          G='https://dl.google.com/dl/android/maven2/'; C='https://repo1.maven.org/maven2/'
-          out=[]
-          for base,path in [(G,'androidx/test/core'),(G,'androidx/test/runner'),(G,'androidx/test/uiautomator/uiautomator'),
-                            (G,'androidx/test/rules'),(G,'androidx/work/work-testing'),(G,'androidx/compose/ui/ui-test-junit4'),
-                            (C,'org/jetbrains/kotlinx/kotlinx-serialization-json'),(C,'com/google/truth/truth'),(C,'org/jetbrains/kotlinx/kotlinx-coroutines-test')]:
-              try:
-                  vs=re.findall(r'<version>([^<]+)</version>', get(base+path+'/maven-metadata.xml'))
-                  good=[v for v in vs if not re.search(r'(?i)alpha|beta|rc|dev|snapshot|M\d', v)]
-                  good.sort(key=lambda v:[int(x) for x in re.findall(r'\d+', v)])
-                  out.append(path+' = '+' '.join(good[-3:]))
-              except Exception as e: out.append(path+' ERR '+str(e))
-          print('::notice title=versions::'+'%0A'.join(out))
-          PY
+          ./gradlew --continue --stacktrace :core:test :app:testDebugUnitTest :app:lintDebug \
+            :app:assembleDebug :app:assembleRelease :testapps:fake-instagram:assembleDebug 2>&1 | tee gradle.log
+      - name: Report
+        if: always()
+        run: python3 .github/scripts/report.py gradle.log
+      - name: Upload APKs and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reelguard-build
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/mapping/release/mapping.txt
+            app/build/reports
+            core/build/reports
+      - name: Hand back the APK
+        if: success() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/publish-blob.sh app/build/outputs/apk/release/app-release.apk release-apk

@@ -14,6 +14,8 @@ data class DayUsage(
     val sessions: Int = 0,
     val longestSessionMillis: Long = 0,
     val blockedAttempts: Int = 0,
+    val warned80: Boolean = false,
+    val warned95: Boolean = false,
 ) {
     /** Days without any tracking are unknown, not zero. */
     val hasData: Boolean get() = protectionSeen || usedMillis > 0
