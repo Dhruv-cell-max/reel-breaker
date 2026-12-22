@@ -16,6 +16,8 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // CI only: Maven Central rate limits shared build runners, so try Google's copy of it first.
+        if (System.getenv("CI") != null) maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }
