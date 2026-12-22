@@ -1,9 +1,9 @@
 # ReelGuard progress report
 
-Saved 22 December 2026, about 09:25 UTC.
+Updated 22 December 2026, about 09:35 UTC.
 
-**The project is not complete.** The app builds and its unit tests pass, but it has never run on a
-real phone or against the real Instagram app, and its on-device (emulator) test has not passed yet.
+**The project is not complete.** The app builds, and its unit tests and emulator test pass in CI.
+It has never run on a real phone or against the real Instagram app.
 
 - Repository: `Dhruv-cell-max/reel-breaker`
 - Branch: **`arena/59b7a46a-reel-breaker`** (all the work is here)
@@ -33,17 +33,13 @@ been verified on a physical device.
 
 ## Features currently being implemented
 
-- **Emulator test** (`app/src/androidTest/.../EnforcementTest.kt`): drives the real accessibility
-  service against a fake Instagram. Written and compiled, but it has not executed yet (see Errors).
-- **Delivering a verified APK:** CI builds and checks it; the final copy should come from the last
-  CI run after the emulator test passes.
+- **Visual review of the screens** using screenshots from the emulator.
 
 ## Features remaining
 
-- Get the emulator test to run and pass, fixing whatever it finds.
 - Try the app on your phone with real Instagram. This is the largest risk: the view names it relies
   on come from public open-source projects and may not match your Instagram version.
-- Review the screens visually. Nobody has looked at the UI on a device or in screenshots.
+- Review the screens on your own phone.
 - A stable release signing key (needs your repository secrets; steps are in the README).
 - Deploy the analysis service, if you want it (needs your own hosting). No default address is set.
 - Only if you want it on Google Play: developer account, accessibility declaration, privacy policy.
@@ -95,13 +91,13 @@ testapps/fake-instagram/  TEST ONLY. Uses Instagram's package name: emulator onl
 
 | Check | Status |
 | --- | --- |
-| `:core` unit tests | 60/60 pass (CI run 51017689185) |
+| `:core` unit tests | 60/60 pass (CI run 51020083928, commit `4164732`) |
 | `:app` unit and UI tests | 32/32 pass (same run) |
 | Analysis service tests | 7/7 pass |
 | Android lint | no errors; 1 warning (`OldTargetApi`) |
 | Debug and release APK | build; release is about 2 MB |
 | Release APK inspection | v2 signature verifies, `com.reelguard.app` 1.0.0, not debuggable, backups off |
-| Emulator test | **has not run yet** |
+| Emulator test (Android 15, fake Instagram) | 1/1 passes (same run) |
 | Real phone, real Instagram | **not tested** |
 
 The APK is signed with a temporary debug key. It is in the `reelguard-build` artifact of each CI
@@ -109,29 +105,21 @@ run, at `app/build/outputs/apk/release/app-release.apk`.
 
 ## Errors and blockers
 
-- **Emulator job, runs 51016113876 and 51017689185:** failed before any test ran. Maven Central
-  answered `429 Too Many Requests` for `org.junit.platform:junit-platform-engine:1.13.3`, a library
-  Android's test runner needs.
-  - Fix pushed in `4164732`: on CI only, try Google's Maven Central mirror first.
-  - Run **51020083928** is testing that fix. Its result was not known when this was written.
-  - If it still fails the same way: skip AGP's test runner and use `installDebug`,
-    `installDebugAndroidTest` and `adb shell am instrument` in
-    `.github/scripts/emulator-tests.sh`.
-- **No real Instagram here.** Only you can do that test.
+- No open build or test errors.
+- Resolved: the emulator job failed twice with `429 Too Many Requests` from Maven Central. CI now
+  tries Google's Maven Central mirror first (`settings.gradle.kts`, only when `CI` is set).
+- **Blocker:** testing with the real Instagram app needs your phone.
 
 ## Exact next steps
 
-1. Open the **Actions** tab (or run `gh run view 51020083928`). The run continues on GitHub whether
-   or not your laptop is on.
-2. If the emulator job failed, read its annotations:
-   `gh run view 51020083928 --json jobs`, then
-   `gh api repos/Dhruv-cell-max/reel-breaker/check-runs/<job id>/annotations`.
-   Fix, commit, push, and repeat until both jobs pass.
-3. Download the APK from the latest run whose build job passed and install it with
-   `adb install -r app-release.apk`. See `README.md` for Play Protect and "restricted settings".
-4. On the phone, use Instagram for a minute, then open **Settings → Detection check**. If Reels are
+1. Download the APK: **Actions** tab, latest successful run, artifact `reelguard-build`,
+   `app/build/outputs/apk/release/app-release.apk`.
+2. Install with `adb install -r app-release.apk`. See `README.md` for Play Protect and
+   "restricted settings".
+3. On the phone, use Instagram for a minute, then open **Settings → Detection check**. If Reels are
    not recognised, tap **Copy diagnostic report** and share it. Then update `InstagramIds`, the fake
    app's ids and the tests to match.
+4. Check the warnings and the limit screen with a 1–2 minute allowance.
 5. Set up your signing key before relying on the app, so updates keep your history.
 6. When satisfied, merge the branch into `main`.
 
