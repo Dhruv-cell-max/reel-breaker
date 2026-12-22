@@ -44,10 +44,14 @@ jobs:
           REELGUARD_KEY_PASSWORD: ${{ secrets.REELGUARD_KEY_PASSWORD }}
         run: |
           ./gradlew --continue --stacktrace :core:test :app:testDebugUnitTest :app:lintDebug \
-            :app:assembleDebug :app:assembleRelease :testapps:fake-instagram:assembleDebug 2>&1 | tee gradle.log
+            :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest \
+            :testapps:fake-instagram:assembleDebug 2>&1 | tee gradle.log
       - name: Report
         if: always()
         run: python3 .github/scripts/report.py gradle.log
+      - name: Inspect the release APK
+        if: success()
+        run: .github/scripts/inspect-apk.sh app/build/outputs/apk/release/app-release.apk
       - name: Upload APKs and reports
         if: always()
         uses: actions/upload-artifact@v7

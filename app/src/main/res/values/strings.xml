@@ -350,7 +350,7 @@
     <string name="permission_restricted_body">Android restricts this for apps installed outside an app store. Open ReelGuard\'s app info, tap ⋮ (top right), choose \"Allow restricted settings\", then try again.</string>
     <string name="permission_app_info">Open app info</string>
     <string name="permission_disclosure_title">About this permission</string>
-    <string name="permission_disclosure_body">ReelGuard uses Android\'s Accessibility API to:\n\n• detect when the Instagram Reels player is on screen\n• count that time and warn you near your limit\n• cover Reels and go back when the limit is reached\n\nIt is limited to Instagram and reads only the internal names of screen elements (never text, messages, passwords, captions or images). The data stays on this phone. You can turn it off at any time in Android settings.</string>
+    <string name="permission_disclosure_body">ReelGuard uses Android\'s Accessibility API to:\n\n• detect when the Instagram Reels player is on screen\n• count that time and warn you near your limit\n• cover Reels and go back when the limit is reached\n\nIt only receives events from Instagram and reads only the internal names, size and selection of its screen elements (never text, messages, passwords, captions or images). To notice when you leave Instagram, it also checks which app is in front, but nothing inside it. The data stays on this phone. You can turn it off at any time in Android settings.</string>
     <string name="permission_notifications_title">Notifications</string>
     <string name="permission_notifications_body" formatted="false">Warnings at 80% and 95%, and a heads-up if protection stops.</string>
     <string name="permission_notifications_allow">Allow notifications</string>
@@ -364,9 +364,9 @@
     <!-- Privacy -->
     <string name="privacy_title">Your data</string>
     <string name="privacy_reads_title">What ReelGuard reads</string>
-    <string name="privacy_reads_body">Only while Instagram is on screen: the internal names, size and selected state of a few screen elements (for example the Reels player or the tab bar). Never text, messages, captions, usernames, passwords, images or screenshots.</string>
+    <string name="privacy_reads_body">Only while Instagram is on screen: the internal names, size and selected state of a few screen elements (for example the Reels player or the tab bar). Never text, messages, captions, usernames, passwords, images or screenshots. To notice when you leave Instagram, it also checks which app is in front, but nothing inside it.</string>
     <string name="privacy_stores_title">What stays on this phone</string>
-    <string name="privacy_stores_body">Daily Reels totals, session start times and lengths, warnings shown, blocked attempts, allowance changes and raise requests. Your PIN is stored only as a salted, device-bound hash. Backups and device transfer are turned off.</string>
+    <string name="privacy_stores_body">Daily Reels totals, session start times and lengths, warnings shown, blocked attempts, allowance changes, raise requests, and the reason and task you wrote for your checkpoint. Your PIN is stored only as a salted, device-bound hash. Backups and device transfer are turned off.</string>
     <string name="privacy_sends_title">What can leave this phone</string>
     <string name="privacy_sends_body">Nothing by default. If you turn on online analysis, daily totals are sent to the service address you choose. Preview them any time.</string>
     <string name="privacy_never_title">Never</string>
@@ -418,5 +418,5 @@
     <!-- Accessibility service -->
     <string name="accessibility_service_label">ReelGuard</string>
     <string name="accessibility_service_summary">Counts Instagram Reels time and pauses Reels at your daily limit</string>
-    <string name="accessibility_service_description">ReelGuard detects when the Instagram Reels player is on screen, counts that time, warns you near your limit and covers Reels when it is used up.\n\nIt only receives events from Instagram and only reads the internal names of screen elements, never text, messages, passwords, captions or images.</string>
+    <string name="accessibility_service_description">ReelGuard detects when the Instagram Reels player is on screen, counts that time, warns you near your limit and covers Reels when it is used up.\n\nIt only receives events from Instagram and only reads the internal names of screen elements, never text, messages, passwords, captions or images. To notice when you leave Instagram, it also checks which app is in front, but nothing inside it.</string>
 </resources>
