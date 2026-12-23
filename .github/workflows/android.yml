@@ -5,8 +5,8 @@ on:
     branches: [main, 'arena/**']
   pull_request:
 
-# Read-only by default. Only the hand-back job can write, and it runs no build code.
-# Nothing here may use signing secrets: release signing is in release.yml.
+# This workflow runs code from any branch, so no job here may write to the repository or read a
+# signing secret. Build outputs are workflow artifacts. Release signing is in release.yml.
 permissions:
   contents: read
 
@@ -87,7 +87,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      # Third-party, so pinned to a commit rather than a tag that can move.
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: google_apis
@@ -102,40 +103,3 @@ jobs:
           name: screenshots
           path: shots
           if-no-files-found: ignore
-
-  hand-back:
-    # Returns the release APK and screenshots as unreferenced git blobs (publish-blob.sh), which
-    # needs write access. So this job runs no Gradle, dependencies or third-party actions.
-    name: Hand back build outputs
-    needs: [build, emulator]
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.build.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/scripts
-      - uses: actions/download-artifact@v8
-        with:
-          name: reelguard-build
-          path: build-output
-      - name: Hand back the APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/publish-blob.sh build-output/app/build/outputs/apk/release/app-release.apk release-apk
-      - uses: actions/download-artifact@v8
-        continue-on-error: true # there are no screenshots if the emulator never started
-        with:
-          name: screenshots
-          path: shots
-      - name: Hand back the screenshots
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [ -d shots ] || exit 0
-          mogrify -resize 40% shots/*.png || true
-          zip -qr shots.zip shots
-          .github/scripts/publish-blob.sh shots.zip screenshots
