@@ -105,16 +105,16 @@ class ScreenshotTour {
         shell("settings put secure accessibility_enabled 1")
         appears(text(R.string.status_active_title), 30_000)
         shot("11-today")
-        shell("cmd uimode night yes")
+        restyle("cmd uimode night yes")
         appears(text(R.string.dashboard_used_today))
         shot("12-today-dark")
-        shell("cmd uimode night no")
-        shell("settings put system font_scale 1.3")
+        restyle("cmd uimode night no")
+        restyle("settings put system font_scale 1.3")
         appears(text(R.string.dashboard_used_today))
         shot("13-today-large-text")
         scroll(1)
         shot("14-today-large-text-end")
-        shell("settings put system font_scale 1.0")
+        restyle("settings put system font_scale 1.0")
         appears(text(R.string.nav_statistics))
     }
 
@@ -228,6 +228,16 @@ class ScreenshotTour {
     private fun shot(name: String) = Screenshots.capture(device, name)
 
     private fun shell(command: String) = device.executeShellCommand(command)
+
+    /**
+     * Change the theme or the font size. Android rebuilds the screen a moment later, and until then
+     * the old one still answers: something found on it may be gone by the time it is tapped.
+     */
+    private fun restyle(command: String) {
+        shell(command)
+        SystemClock.sleep(2_000)
+        device.waitForIdle()
+    }
 
     private fun appears(selector: BySelector, timeoutMillis: Long = 15_000) {
         assertTrue("$selector did not appear", device.wait(Until.hasObject(selector), timeoutMillis))
