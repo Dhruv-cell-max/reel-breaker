@@ -1,6 +1,6 @@
 # ReelGuard progress report
 
-Updated 23 December 2026, about 14:25 UTC.
+Updated 23 December 2026, about 14:40 UTC.
 
 **The project is not complete.** The app builds, and its unit tests and emulator test pass in CI.
 It has never run on a real phone or against the real Instagram app.
@@ -142,7 +142,8 @@ Reviewed and fixed on 23 December. No app code changed.
 Current results are under **Checks** on
 [pull request #1](https://github.com/Dhruv-cell-max/reel-breaker/pull/1). The figures below are from
 [run 51345522301](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51345522301), commit
-`2ea32d5`. The CI changes since then remove a job and pin an action; no app code changed.
+`2ea32d5`. Changes since then remove a CI job, pin an action and steady the screenshot
+walk-through; no app code changed.
 
 | Check | Status |
 | --- | --- |
@@ -154,7 +155,7 @@ Current results are under **Checks** on
 | Release APK inspection | v2 signature verifies, debug key, not debuggable, backups off |
 | Release signing script | re-signs the APK with a throwaway key (v2 and v3) |
 | Emulator enforcement test (Android 15, three-button navigation, fake Instagram) | passes |
-| Screenshot walk-through | completes, but failed once (see below) |
+| Screenshot walk-through | completes |
 | Signed release workflow | **never run** (needs `main` and your secrets) |
 | Overlays with gesture navigation, in landscape, on rotation | **not tested** |
 | Any Android version other than 15, on a device or emulator | **not tested** |
@@ -165,14 +166,15 @@ The APK is signed with a temporary debug key that changes on every run. It is in
 
 ## Errors and blockers
 
-- **Open, intermittent:** the screenshot walk-through failed once on commit `dea1cfb`
-  ([run 51351096463](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51351096463), first
-  attempt) and passed when re-run; the pull-request run of that commit passed. A tap just after the
-  font-size reset found nothing (`ScreenshotTour.kt`), most likely because the screen was still being
-  rebuilt. It is test code, not the app. If a run fails this way, re-run the failed job.
+- No open build or test errors.
 - Resolved: every CI job had write access, and branch and pull-request builds would have received
   any signing secrets. None appears to have been set: every APK CI built was debug-signed.
 - Resolved: a CI job ran a branch's script with write access (see above).
+- Resolved: the screenshot walk-through failed twice
+  ([run 51351096463](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51351096463),
+  [run 51355049530](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51355049530)). It
+  tapped a button before the screen had been rebuilt after a font-size change. `ScreenshotTour.kt`
+  now waits. The fault was in the test, not the app.
 - Resolved: the overlay fault above, first reproduced in
   [run 51086510806](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51086510806).
 - Resolved: the emulator job failed twice with `429 Too Many Requests` from Maven Central. CI now
