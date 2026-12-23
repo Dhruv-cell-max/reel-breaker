@@ -5,9 +5,10 @@ on:
     branches: [main, 'arena/**']
   pull_request:
 
+# Read-only by default. Only the hand-back job can write, and it runs no build code.
+# Nothing here may use signing secrets: release signing is in release.yml.
 permissions:
-  # Write is used only to hand the built APK back as an unreferenced git blob (see publish-blob.sh).
-  contents: write
+  contents: read
 
 concurrency:
   group: android-${{ github.ref }}
@@ -20,6 +21,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -27,21 +30,8 @@ jobs:
           cache: gradle
       - name: Analysis service tests
         run: cd analysis-service && node --test
-      # Optional. Without these secrets the APK is signed with a throwaway debug key (see README).
-      - name: Use your own signing key, if configured
-        env:
-          KEYSTORE_BASE64: ${{ secrets.REELGUARD_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/reelguard.keystore"
-            echo "REELGUARD_KEYSTORE_FILE=$RUNNER_TEMP/reelguard.keystore" >> "$GITHUB_ENV"
-          fi
       - name: Build, unit tests and lint
         shell: bash
-        env:
-          REELGUARD_KEYSTORE_PASSWORD: ${{ secrets.REELGUARD_KEYSTORE_PASSWORD }}
-          REELGUARD_KEY_ALIAS: ${{ secrets.REELGUARD_KEY_ALIAS }}
-          REELGUARD_KEY_PASSWORD: ${{ secrets.REELGUARD_KEY_PASSWORD }}
         run: |
           ./gradlew --continue --stacktrace :core:test :app:testDebugUnitTest :app:lintDebug \
             :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest \
@@ -52,6 +42,20 @@ jobs:
       - name: Inspect the release APK
         if: success()
         run: .github/scripts/inspect-apk.sh app/build/outputs/apk/release/app-release.apk
+      # release.yml runs only from main, so its signing script is tried here with a key that is
+      # made for this run and thrown away.
+      - name: Check the release signing script
+        if: success()
+        env:
+          REELGUARD_KEYSTORE_PASSWORD: throwaway
+          REELGUARD_KEY_ALIAS: throwaway
+          REELGUARD_KEY_PASSWORD: throwaway
+        run: |
+          export REELGUARD_KEYSTORE_FILE="$RUNNER_TEMP/throwaway.keystore"
+          keytool -genkeypair -keystore "$REELGUARD_KEYSTORE_FILE" -storepass throwaway \
+            -alias throwaway -keyalg RSA -validity 1 -dname "CN=Throwaway CI key"
+          .github/scripts/sign-apk.sh app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/signed.apk"
+          .github/scripts/inspect-apk.sh "$RUNNER_TEMP/signed.apk"
       - name: Upload APKs and reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -63,11 +67,6 @@ jobs:
             app/build/outputs/mapping/release/mapping.txt
             app/build/reports
             core/build/reports
-      - name: Hand back the APK
-        if: success() && github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/publish-blob.sh app/build/outputs/apk/release/app-release.apk release-apk
 
   emulator:
     name: Emulator tests
@@ -76,6 +75,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -101,8 +102,36 @@ jobs:
           name: screenshots
           path: shots
           if-no-files-found: ignore
+
+  hand-back:
+    # Returns the release APK and screenshots as unreferenced git blobs (publish-blob.sh), which
+    # needs write access. So this job runs no Gradle, dependencies or third-party actions.
+    name: Hand back build outputs
+    needs: [build, emulator]
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: reelguard-build
+          path: build-output
+      - name: Hand back the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/publish-blob.sh build-output/app/build/outputs/apk/release/app-release.apk release-apk
+      - uses: actions/download-artifact@v8
+        continue-on-error: true # there are no screenshots if the emulator never started
+        with:
+          name: screenshots
+          path: shots
       - name: Hand back the screenshots
-        if: always() && github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -125,24 +125,36 @@ adb install -r testapps/fake-instagram/build/outputs/apk/debug/fake-instagram-de
 ```
 
 [GitHub Actions](.github/workflows/android.yml) runs both sets of tests and builds the APK.
+Signed releases are made separately, by [a manual workflow](.github/workflows/release.yml).
 
 ### Signing with your own key
 
-Without a key of your own, CI signs the release APK with a temporary debug key that can differ from
-build to build. Android then refuses to update the installed app, and uninstalling it deletes your
-history. To keep one key, create it once:
+CI builds of branches and pull requests are signed with a temporary debug key that differs from run
+to run, and they never see your signing key. Android won't update an installed app with an APK
+signed by a different key, and uninstalling it deletes your history. For a copy you keep, sign it
+with your own key. Create it once:
 
 ```sh
 keytool -genkeypair -keystore reelguard.keystore -alias reelguard -keyalg RSA -keysize 4096 -validity 10000
 base64 reelguard.keystore | tr -d '\n' > reelguard.keystore.b64
 ```
 
-Add these repository secrets (**Settings → Secrets and variables → Actions**):
-`REELGUARD_KEYSTORE_BASE64` (contents of the `.b64` file), `REELGUARD_KEYSTORE_PASSWORD`,
-`REELGUARD_KEY_ALIAS` (`reelguard`) and `REELGUARD_KEY_PASSWORD` (the same as the keystore password,
-unless your `keytool` asked for a separate one). Keep a backup of the keystore and
-never commit it. For local builds, set `REELGUARD_KEYSTORE_FILE` to the keystore's path along with
-the other three variables.
+Git ignores both files. Back up the keystore somewhere safe.
+
+**To sign in GitHub**, once this work is on `main`:
+
+1. **Settings → Environments → New environment**, named `release`. Under **Deployment branches and
+   tags**, choose **Selected branches and tags** and add only `main`. You can also require your own
+   approval.
+2. Add these as secrets **of that environment**: `REELGUARD_KEYSTORE_BASE64` (contents of the `.b64`
+   file), `REELGUARD_KEYSTORE_PASSWORD`, `REELGUARD_KEY_ALIAS` (`reelguard`) and
+   `REELGUARD_KEY_PASSWORD` (the same as the keystore password, unless your `keytool` asked for a
+   separate one). Don't add them as repository secrets, and delete any you added before: a workflow
+   on any branch can read those.
+3. **Actions → Signed release → Run workflow** on `main`, then download `reelguard-release`.
+
+**To sign on your computer**, set `REELGUARD_KEYSTORE_FILE` to the keystore's path along with the
+other three variables, and run `./gradlew :app:assembleRelease`.
 
 ## Project layout
 

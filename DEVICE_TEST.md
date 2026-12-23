@@ -23,7 +23,8 @@ whether you navigate with **three buttons** or with **gestures**.
 
    `INSTALL_FAILED_UPDATE_INCOMPATIBLE` means an older build is installed. Each CI build is signed
    with a new temporary key, so remove the old one first with `adb uninstall com.reelguard.app`.
-   That deletes ReelGuard's data. To avoid it, set up [your own key](README.md#signing-with-your-own-key).
+   That deletes ReelGuard's data. To keep it between versions, install only builds signed with
+   [your own key](README.md#signing-with-your-own-key).
 3. Open ReelGuard. Turn on its **Accessibility** switch (if it is greyed out: **App info → ⋮ →
    Allow restricted settings**), allow notifications, and set battery use to **Unrestricted**.
 4. In setup, choose an allowance of **3 minutes**.
