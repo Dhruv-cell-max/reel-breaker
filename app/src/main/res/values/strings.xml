@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ReelGuard</string>
+    <string name="tagline">Watch with intention</string>
+
+    <!-- Common actions -->
+    <string name="action_continue">Continue</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_done">Done</string>
+    <string name="action_got_it">Got it</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_agree">I agree</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_retry">Try again</string>
+    <string name="load_failed_title">ReelGuard couldn\'t load your data</string>
+    <string name="load_failed_body">Nothing was changed or reset. Try again. If it keeps happening, restart your phone.</string>
+    <string name="offline_badge">Offline · tracking continues</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Take back your attention</string>
+    <string name="onboarding_welcome_body">ReelGuard helps you notice how long you spend on Instagram Reels and keep to a limit you choose. It isn\'t here to ban anything, only to make scrolling something you decide to do.</string>
+    <string name="onboarding_tracking_title">Only Reels count</string>
+    <string name="onboarding_tracking_body">Time is counted only while the full-screen Reels player is on screen. Your feed, messages, search, Explore grid, stories and profiles are never counted. If ReelGuard can\'t tell for sure, it doesn\'t count.</string>
+    <string name="onboarding_tracking_point_warn" formatted="false">A gentle note at 80% and a clear one at 95% of your allowance</string>
+    <string name="onboarding_tracking_point_block">At 100%, Reels pause until midnight. The rest of Instagram keeps working</string>
+    <string name="onboarding_tracking_point_offline">All of this works without internet</string>
+    <string name="onboarding_privacy_title">Private by design</string>
+    <string name="onboarding_privacy_body">Your records stay on this phone. No account, no ads, no trackers.</string>
+    <string name="onboarding_privacy_point_reads">Reads only the internal names of Instagram\'s screen elements, never text, messages, captions or images</string>
+    <string name="onboarding_privacy_point_stores">Stores daily totals, session lengths and limit changes on this device</string>
+    <string name="onboarding_privacy_point_sends">Sends nothing unless you turn on online analysis, and then only daily totals</string>
+    <string name="onboarding_permissions_title">Turn on protection</string>
+    <string name="onboarding_permissions_body">Android asks you to switch these on yourself. You can change them at any time.</string>
+    <string name="onboarding_permissions_continue">Continue to setup</string>
+
+    <!-- Setup -->
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_allowance_title">Your daily Reels allowance</string>
+    <string name="setup_allowance_body">How many minutes of Reels a day feels right? Pick a number you can honestly keep. You can lower it at any time.</string>
+    <string name="setup_allowance_hint">Minutes per day</string>
+    <string name="setup_allowance_error">Enter a number from 1 to 1440</string>
+    <string name="setup_allowance_preview">You\'ll get a note at %1$s and %2$s, and Reels pause at %3$s.</string>
+    <string name="setup_pin_title">Protect your limit</string>
+    <string name="setup_pin_body">You\'ll need this PIN before your limit can be raised. You won\'t need it to see your statistics.</string>
+    <string name="pin_label">PIN or password</string>
+    <string name="pin_confirm_label">Repeat it</string>
+    <string name="pin_current_label">Current PIN or password</string>
+    <string name="pin_new_label">New PIN or password</string>
+    <string name="pin_too_short">Use at least 4 characters</string>
+    <string name="pin_mismatch">The two entries don\'t match</string>
+    <string name="pin_wrong">That doesn\'t match</string>
+    <plurals name="pin_wrong_attempts">
+        <item quantity="one">That doesn\'t match. %1$d more try before a short pause.</item>
+        <item quantity="other">That doesn\'t match. %1$d more tries before a short pause.</item>
+    </plurals>
+    <string name="pin_locked">Too many tries. Wait %1$s.</string>
+    <string name="setup_pin_recovery_note">Forgot it later? You can set a new one after a 24-hour wait.</string>
+    <string name="setup_checkpoint_title">Your commitment checkpoint</string>
+    <string name="setup_checkpoint_body">Before raising your limit, ReelGuard reminds you why you set it, asks you to do a small task and gives you a moment to decide.</string>
+    <string name="checkpoint_ambition_label">What do you want your time for?</string>
+    <string name="checkpoint_ambition_hint">e.g. Clear my exam, sleep before midnight</string>
+    <string name="checkpoint_task_label">Before adding time, I will…</string>
+    <string name="checkpoint_task_hint">e.g. Read 5 pages, walk for 10 minutes</string>
+    <string name="checkpoint_task_minutes_label">How long does that take?</string>
+    <string name="checkpoint_task_none">No task</string>
+    <string name="checkpoint_minutes_value">%1$d min</string>
+    <string name="increase_timing_label">When should a raised limit start?</string>
+    <string name="increase_timing_next_day">Tomorrow</string>
+    <string name="increase_timing_next_day_hint">Recommended. Nothing changes in the heat of the moment.</string>
+    <string name="increase_timing_now">Right after the checkpoint</string>
+    <string name="increase_timing_now_hint">More flexible, easier to give in.</string>
+    <string name="setup_review_title">Ready when you are</string>
+    <string name="setup_review_body">Everything can be changed later in Settings.</string>
+    <string name="setup_review_allowance">Daily allowance</string>
+    <string name="setup_review_ambition">Your reason</string>
+    <string name="setup_review_task">Checkpoint task</string>
+    <string name="setup_review_timing">Raises start</string>
+    <string name="setup_review_start">Start using ReelGuard</string>
+    <string name="setup_field_required">Add a few words</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_used_today">Reels today</string>
+    <string name="dashboard_of_allowance">of %1$s</string>
+    <string name="dashboard_percent_used">%1$d%% used</string>
+    <string name="dashboard_remaining">Remaining</string>
+    <string name="dashboard_allowance">Allowance</string>
+    <string name="dashboard_percent">Used</string>
+    <string name="dashboard_reels_open_title">Reels are open</string>
+    <string name="dashboard_reels_open_body">%1$s left today. Resets at midnight.</string>
+    <string name="dashboard_reels_paused_title">Reels are paused</string>
+    <string name="dashboard_reels_paused_body">Today\'s allowance is used. Resets in %1$s.</string>
+    <string name="dashboard_instagram_paused_title">Instagram is paused</string>
+    <string name="dashboard_instagram_paused_body">You chose whole-app mode. Resets in %1$s.</string>
+    <string name="dashboard_not_enforced">Your limit can\'t be enforced while protection is off.</string>
+    <string name="dashboard_scheduled">Your limit becomes %1$s on %2$s.</string>
+    <string name="dashboard_scheduled_cancel">Keep current limit</string>
+    <string name="dashboard_change_limit">Change daily limit</string>
+    <string name="dashboard_see_history">See history and trends</string>
+    <string name="dashboard_storage_problem">Some history couldn\'t be saved. Your limit is still enforced.</string>
+
+    <!-- Protection status -->
+    <string name="status_checking_title">Checking protection…</string>
+    <string name="status_checking_body">Waiting for Android to start the service.</string>
+    <string name="status_active_title">Protection is on</string>
+    <string name="status_active_body">Counting only while the Reels player is on screen</string>
+    <string name="status_off_title">Protection is off</string>
+    <string name="status_off_body">Reels time isn\'t being counted or limited.</string>
+    <string name="status_stopped_title">Protection stopped</string>
+    <string name="status_stopped_body">Android isn\'t running the service. Turn it off and on again, and set battery use to Unrestricted.</string>
+    <string name="status_player_unknown_title">Can\'t verify Reels right now</string>
+    <string name="status_player_unknown_body">Instagram\'s layout may have changed. Time isn\'t counted until Reels can be verified.</string>
+    <string name="status_screen_unknown_title">Can\'t read Instagram\'s screens</string>
+    <string name="status_screen_unknown_body">Reels time isn\'t being counted. An Instagram update may have changed its layout.</string>
+    <string name="status_no_instagram_title">Instagram isn\'t installed</string>
+    <string name="status_no_instagram_body">There is nothing to watch until Instagram is on this phone.</string>
+    <string name="status_fix">Turn on</string>
+    <string name="status_check">Check</string>
+
+    <!-- Warnings -->
+    <string name="warning_first_title">Most of today\'s Reels time is used</string>
+    <string name="warning_first_body">You\'ve watched %1$s. %2$s left.</string>
+    <string name="warning_final_title">Your allowance is almost finished</string>
+    <string name="warning_final_body">Only %1$s left today. Reels will pause when it runs out.</string>
+    <string name="warning_final_continue">Keep watching</string>
+    <string name="warning_leave">Leave Reels</string>
+    <string name="warning_preview_label">Preview with your allowance</string>
+
+    <!-- Restriction -->
+    <string name="restriction_title">That\'s today\'s Reels</string>
+    <string name="restriction_title_whole">Instagram is paused</string>
+    <string name="restriction_body">You\'ve used your daily allowance. Messages, your feed and the rest of Instagram still work.</string>
+    <string name="restriction_body_whole">You\'ve used your daily allowance and chose to pause all of Instagram.</string>
+    <string name="restriction_used">Watched today</string>
+    <string name="restriction_allowance">Allowance</string>
+    <string name="restriction_resets">Resets at midnight, in %1$s</string>
+    <string name="restriction_continue">Back to Instagram</string>
+    <string name="restriction_go_feed">Go to Instagram home</string>
+    <string name="restriction_leave">Go to home screen</string>
+    <string name="restriction_open_app">Open ReelGuard</string>
+    <string name="restriction_exit_failed">ReelGuard couldn\'t leave Reels automatically on this version of Instagram, so the player stays covered.</string>
+
+    <!-- Notifications -->
+    <string name="channel_warnings">Allowance warnings</string>
+    <string name="channel_protection">Protection status</string>
+    <string name="notification_protection_off_title">ReelGuard protection is off</string>
+    <string name="notification_protection_off_body">Reels time isn\'t being counted. Tap to review.</string>
+    <string name="notification_detection_title">ReelGuard can\'t verify Reels</string>
+    <string name="notification_detection_body">Instagram may have changed. Time isn\'t being counted. Tap for details.</string>
+
+    <!-- Statistics -->
+    <string name="statistics_title">Statistics</string>
+    <string name="statistics_today">Today</string>
+    <string name="statistics_last_14_days">Last 14 days</string>
+    <string name="statistics_chart_legend">Bars show Reels time; the line marks each day\'s allowance. Blank days have no data.</string>
+    <string name="statistics_average">7-day average</string>
+    <string name="statistics_previous_average">Week before</string>
+    <string name="statistics_trend_down">%1$d%% less than the week before</string>
+    <string name="statistics_trend_up">%1$d%% more than the week before</string>
+    <string name="statistics_trend_flat">About the same as the week before</string>
+    <string name="statistics_trend_unknown">Trends appear after two weeks of data.</string>
+    <string name="statistics_within_limit">Days within limit</string>
+    <string name="statistics_within_limit_value">%1$d of %2$d</string>
+    <string name="statistics_streak">Current streak</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="statistics_history">Daily history</string>
+    <string name="statistics_history_empty">Your history will appear here after your first tracked day.</string>
+    <string name="statistics_within">Within limit</string>
+    <string name="statistics_reached">Limit reached</string>
+    <string name="statistics_no_data">No data</string>
+    <string name="statistics_changes">Allowance changes</string>
+    <string name="statistics_changes_empty">No changes yet.</string>
+    <string name="statistics_manage">Manage stored history</string>
+    <string name="change_initial">Set to %1$s</string>
+    <string name="change_reduction">Lowered %1$s → %2$s</string>
+    <string name="change_increase">Raised %1$s → %2$s</string>
+    <string name="change_scheduled">Raise to %2$s from %1$s, starting %3$s</string>
+    <string name="change_cancelled">Cancelled a raise to %1$s</string>
+    <string name="change_suggestion">Lowered %1$s → %2$s (suggestion)</string>
+
+    <!-- Day detail -->
+    <string name="day_used">Reels time</string>
+    <string name="day_allowance">Allowance</string>
+    <string name="day_status">Status</string>
+    <string name="day_sessions">Sessions</string>
+    <string name="day_longest">Longest session</string>
+    <string name="day_blocked">Blocked attempts</string>
+    <string name="day_warnings">Warnings shown</string>
+    <string name="day_warnings_none">None</string>
+    <string name="day_no_data">ReelGuard wasn\'t running on this day, so nothing is known about it.</string>
+
+    <!-- Insights -->
+    <string name="insights_title">Insights</string>
+    <string name="insights_measured">Measured on this phone</string>
+    <string name="insights_measured_empty">Not enough tracked days yet. Facts appear after your first full day.</string>
+    <string name="insights_fact_average">You averaged %1$s of Reels a day over the last week.</string>
+    <string name="insights_fact_within">Tracked days within your limit this week: %1$d of %2$d.</string>
+    <string name="insights_fact_streak">Current streak within your limit: %1$s.</string>
+    <string name="insights_fact_requests">Requests to raise your limit this week: %1$d. Requests you stepped back from: %2$d.</string>
+    <string name="insights_fact_reductions">Times you lowered your limit in the last four weeks: %1$d.</string>
+    <string name="insights_fact_blocked">Blocked attempts after your limit this week: %1$d.</string>
+    <string name="insights_suggestions">Suggestions from online analysis</string>
+    <string name="insights_suggestions_note">Recommendations, not measurements. Updated %1$s.</string>
+    <string name="insights_not_enabled">Online analysis is off. Turn it on to get adaptive suggestions based on your daily totals.</string>
+    <string name="insights_not_configured">Online analysis needs a service address. Add one in its settings.</string>
+    <string name="insights_waiting">Waiting for the first analysis.</string>
+    <string name="insights_waiting_offline">Offline. Analysis will run when you\'re back online.</string>
+    <string name="insights_error">The last analysis didn\'t finish: %1$s</string>
+    <string name="insights_setup">Online analysis settings</string>
+    <string name="insights_refresh">Analyse now</string>
+    <string name="insights_queued">Analysis requested</string>
+    <string name="insights_apply">Lower my limit to %1$s</string>
+    <string name="insights_apply_confirm_title">Lower your limit?</string>
+    <string name="insights_apply_confirm_body">Your daily allowance becomes %1$s now. Raising it again needs the checkpoint.</string>
+    <string name="insights_no_suggestion">No change suggested right now.</string>
+
+    <!-- Online analysis settings -->
+    <string name="analysis_title">Online analysis</string>
+    <string name="analysis_intro">Optional. A service you control looks at your daily totals and suggests gentle adjustments. Tracking and limits never depend on it.</string>
+    <string name="analysis_enable">Use online analysis</string>
+    <string name="analysis_sent_title">What is sent</string>
+    <string name="analysis_sent_body">For each of the last 28 days: minutes watched, allowance, whether the limit was reached, number and length of sessions, blocked attempts, raise requests and reductions, keyed by \"days ago\" and weekday. No dates, times, text you wrote, identifiers or anything from Instagram.</string>
+    <string name="analysis_endpoint_label">Service address (https://…)</string>
+    <string name="analysis_endpoint_invalid">Use a full https:// address</string>
+    <string name="analysis_endpoint_saved">Address saved</string>
+    <string name="analysis_preview">Preview the exact data</string>
+    <string name="analysis_delete_results">Delete downloaded insights</string>
+    <string name="analysis_results_deleted">Insights deleted</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_limit">Your limit</string>
+    <string name="settings_allowance">Daily allowance</string>
+    <string name="settings_increase_timing">Raised limits start</string>
+    <string name="settings_scope">What pauses at your limit</string>
+    <string name="settings_scope_reels">Reels only</string>
+    <string name="settings_scope_reels_hint">Recommended. Messages, feed and everything else stay open.</string>
+    <string name="settings_scope_whole">All of Instagram</string>
+    <string name="settings_scope_whole_hint">Only if Reels-only blocking doesn\'t work on your phone. Pauses messages too.</string>
+    <string name="settings_scope_whole_confirm_title">Pause all of Instagram?</string>
+    <string name="settings_scope_whole_confirm_body">When your Reels allowance is used up, the whole Instagram app will be covered until midnight, including messages. Only Reels time still counts.</string>
+    <string name="settings_count_elsewhere">Count Reels opened from messages or profiles</string>
+    <string name="settings_count_elsewhere_hint">The full-screen player counts wherever it\'s opened. Turning this off also lets those players through after your limit.</string>
+    <string name="settings_section_protection">Protection</string>
+    <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_checkpoint">Commitment checkpoint</string>
+    <string name="settings_section_notifications">Warnings</string>
+    <string name="settings_warning_notifications">Also send warnings as notifications</string>
+    <string name="settings_preview_first">Preview the 80% warning</string>
+    <string name="settings_preview_final">Preview the 95% warning</string>
+    <string name="settings_preview_restriction">Preview the limit screen</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_section_privacy">Privacy and data</string>
+    <string name="settings_privacy">How your data is handled</string>
+    <string name="settings_history">Manage history</string>
+    <string name="settings_analysis">Online analysis</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_permissions">Permissions and status</string>
+    <string name="settings_detection">Detection check</string>
+    <string name="settings_about">About ReelGuard</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+
+    <!-- PIN gate -->
+    <string name="pin_gate_title">Confirm it\'s you</string>
+    <string name="pin_gate_body">This change loosens your limit, so it needs your PIN.</string>
+    <string name="pin_forgot">Forgot PIN?</string>
+    <string name="pin_recovery_title">Reset your PIN</string>
+    <string name="pin_recovery_body">For your protection, a new PIN can be set 24 hours after you ask. Your limit stays in place meanwhile.</string>
+    <string name="pin_recovery_start">Start the 24-hour wait</string>
+    <string name="pin_recovery_waiting">You can set a new PIN in %1$s.</string>
+    <string name="pin_recovery_cancel">Cancel reset</string>
+    <string name="pin_recovery_ready">The wait is over. Choose a new PIN.</string>
+    <string name="pin_changed">PIN updated</string>
+
+    <!-- Change allowance -->
+    <string name="allowance_title">Daily limit</string>
+    <string name="allowance_current">Current allowance</string>
+    <string name="allowance_new">New allowance (minutes)</string>
+    <string name="allowance_lower_note">Lowering applies immediately.</string>
+    <string name="allowance_raise_note">Raising needs your PIN and checkpoint.</string>
+    <string name="allowance_lower_button">Lower limit</string>
+    <string name="allowance_raise_button">Start checkpoint</string>
+    <string name="allowance_same">That is your current limit.</string>
+    <string name="allowance_lower_confirm_title">Lower to %1$s?</string>
+    <string name="allowance_lower_confirm_paused">You\'ve already watched %1$s today, so Reels will pause for the rest of the day.</string>
+    <string name="allowance_lower_confirm_body">The new limit applies now.</string>
+    <string name="allowance_updated">Limit updated</string>
+    <string name="allowance_scheduled_note">A raise to %1$s is scheduled for %2$s.</string>
+
+    <!-- Checkpoint flow -->
+    <string name="checkpoint_title">Checkpoint</string>
+    <string name="checkpoint_raise_heading">Raising your limit to %1$s</string>
+    <string name="checkpoint_change_heading">Making your checkpoint easier</string>
+    <string name="checkpoint_why_title">Remember why</string>
+    <string name="checkpoint_why_today">Today you\'ve watched %1$s of %2$s.</string>
+    <string name="checkpoint_why_requests">Requests today, including this one: %1$d.</string>
+    <string name="checkpoint_task_title">Your task first</string>
+    <string name="checkpoint_task_start">Start the %1$s timer</string>
+    <string name="checkpoint_task_running">Go do it. The timer keeps running if you leave.</string>
+    <string name="checkpoint_task_done_button">I\'ve done it</string>
+    <string name="checkpoint_reflect_title">Why more time right now?</string>
+    <string name="checkpoint_reflect_hint">A sentence or two, just for you. It isn\'t saved or sent.</string>
+    <plurals name="checkpoint_reflect_min">
+        <item quantity="one">%1$d more character</item>
+        <item quantity="other">%1$d more characters</item>
+    </plurals>
+    <string name="checkpoint_pause_title">Take a breath</string>
+    <string name="checkpoint_pause_body">Decide in %1$s. Keeping your limit is always a fine choice.</string>
+    <string name="checkpoint_pause_ready">Still want it?</string>
+    <string name="checkpoint_confirm_tomorrow">Raise it from tomorrow</string>
+    <string name="checkpoint_confirm_now">Raise it now</string>
+    <string name="checkpoint_confirm_change">Save the easier checkpoint</string>
+    <string name="checkpoint_keep">Keep my current limit</string>
+    <string name="checkpoint_keep_change">Keep my checkpoint</string>
+    <string name="checkpoint_kept">Good call. Nothing changed.</string>
+    <string name="checkpoint_done_now">Limit raised to %1$s</string>
+    <string name="checkpoint_done_tomorrow">Your limit becomes %1$s tomorrow</string>
+    <string name="checkpoint_saved">Checkpoint updated</string>
+
+    <!-- Checkpoint settings -->
+    <string name="checkpoint_settings_title">Commitment checkpoint</string>
+    <string name="checkpoint_settings_note">Making it easier needs your PIN and the current checkpoint.</string>
+    <string name="checkpoint_settings_timing_note">Choosing \"Right after the checkpoint\" needs your PIN.</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Permissions and status</string>
+    <string name="permission_required">Required</string>
+    <string name="permission_recommended">Recommended</string>
+    <string name="permission_on">On</string>
+    <string name="permission_off">Off</string>
+    <string name="permission_accessibility_title">Accessibility service</string>
+    <string name="permission_accessibility_body">Lets ReelGuard see that the Reels player is on screen, and cover it when your time is used.</string>
+    <string name="permission_accessibility_open">Open accessibility settings</string>
+    <string name="permission_accessibility_path">In Accessibility, open \"Installed apps\" or \"Downloaded apps\", then ReelGuard, and switch it on.</string>
+    <string name="permission_restricted_title">Switch greyed out or blocked?</string>
+    <string name="permission_restricted_body">Android restricts this for apps installed outside an app store. Open ReelGuard\'s app info, tap ⋮ (top right), choose \"Allow restricted settings\", then try again.</string>
+    <string name="permission_app_info">Open app info</string>
+    <string name="permission_disclosure_title">About this permission</string>
+    <string name="permission_disclosure_body">ReelGuard uses Android\'s Accessibility API to:\n\n• detect when the Instagram Reels player is on screen\n• count that time and warn you near your limit\n• cover Reels and go back when the limit is reached\n\nIt only receives events from Instagram and reads only the internal names, size and selection of its screen elements (never text, messages, passwords, captions or images). To notice when you leave Instagram, it also checks which app is in front, but nothing inside it. The data stays on this phone. You can turn it off at any time in Android settings.</string>
+    <string name="permission_notifications_title">Notifications</string>
+    <string name="permission_notifications_body" formatted="false">Warnings at 80% and 95%, and a heads-up if protection stops.</string>
+    <string name="permission_notifications_allow">Allow notifications</string>
+    <string name="permission_battery_title">Unrestricted battery use</string>
+    <string name="permission_battery_body">Some phones (Xiaomi, Oppo, Vivo, Realme, Samsung and others) stop background services. Setting ReelGuard to Unrestricted helps protection stay on.</string>
+    <string name="permission_battery_open">Open battery settings</string>
+    <string name="permission_instagram_title">Instagram</string>
+    <string name="permission_instagram_installed">Version %1$s detected</string>
+    <string name="permission_instagram_missing">Not installed</string>
+
+    <!-- Privacy -->
+    <string name="privacy_title">Your data</string>
+    <string name="privacy_reads_title">What ReelGuard reads</string>
+    <string name="privacy_reads_body">Only while Instagram is on screen: the internal names, size and selected state of a few screen elements (for example the Reels player or the tab bar). Never text, messages, captions, usernames, passwords, images or screenshots. To notice when you leave Instagram, it also checks which app is in front, but nothing inside it. While you record element names in Detection check, it reads the names of all of Instagram\'s elements on screen and keeps them in memory only.</string>
+    <string name="privacy_stores_title">What stays on this phone</string>
+    <string name="privacy_stores_body">Daily Reels totals, session start times and lengths, warnings shown, blocked attempts, allowance changes, raise requests, and the reason and task you wrote for your checkpoint. Your PIN is stored only as a salted, device-bound hash. Backups and device transfer are turned off.</string>
+    <string name="privacy_sends_title">What can leave this phone</string>
+    <string name="privacy_sends_body">Nothing by default. If you turn on online analysis, daily totals are sent to the service address you choose. Preview them any time.</string>
+    <string name="privacy_never_title">Never</string>
+    <string name="privacy_never_body">No ads, analytics, crash reporting, accounts, hidden monitoring or selling of data.</string>
+
+    <!-- History management -->
+    <string name="history_title">Stored history</string>
+    <string name="history_days">Days recorded</string>
+    <string name="history_sessions">Reels sessions</string>
+    <string name="history_changes">Allowance changes</string>
+    <string name="history_requests">Raise requests</string>
+    <string name="history_delete">Delete all history</string>
+    <string name="history_delete_title">Delete history?</string>
+    <string name="history_delete_body">Past days, sessions, changes, requests and downloaded insights are removed permanently. Today\'s counter is kept so your limit still applies today. Settings and PIN are not affected.</string>
+    <string name="history_deleted">History deleted</string>
+    <string name="history_recent_sessions">Recent sessions</string>
+    <string name="history_recent_sessions_empty">No sessions recorded yet.</string>
+
+    <!-- Detection check -->
+    <string name="detection_title">Detection check</string>
+    <string name="detection_intro">Use Instagram for a minute, then come back. This list shows how each screen was recognised. It is kept in memory only.</string>
+    <string name="detection_empty">Nothing yet. Open Instagram with protection on.</string>
+    <string name="detection_capture">Record all element names</string>
+    <string name="detection_capture_hint">For 10 minutes, when a screen is recognised wrongly. Turn this on, show that screen in Instagram, then come back and copy the report. Names and sizes only, never text.</string>
+    <string name="detection_copy">Copy diagnostic report</string>
+    <string name="detection_copied">Report copied. It contains element names only, never text.</string>
+    <string name="detection_health">Current state</string>
+    <string name="detection_health_ok">Working</string>
+    <string name="detection_health_player">Reels player not recognised</string>
+    <string name="detection_health_screen">Screens not recognised</string>
+    <string name="screen_reels_tab">Reels (Reels tab): counted</string>
+    <string name="screen_reels_viewer">Reels player opened from elsewhere</string>
+    <string name="screen_not_reels">Not Reels: %1$s</string>
+    <string name="screen_uncertain_player">Reels tab, player not recognised: not counted</string>
+    <string name="screen_uncertain">Not recognised: not counted</string>
+    <string name="section_home">home feed</string>
+    <string name="section_search">search or Explore</string>
+    <string name="section_direct">messages</string>
+    <string name="section_profile">profile</string>
+    <string name="section_stories">stories</string>
+    <string name="section_create">camera or new post</string>
+    <string name="section_other">other</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_philosophy">ReelGuard is built to help you control your attention, not to control you. You can turn it off whenever you like.</string>
+    <string name="about_limits_title">Honest limits</string>
+    <string name="about_limits_body">• Reels are recognised by Instagram\'s internal element names, which an update can change. When that happens ReelGuard stops counting and tells you.\n• A moment of a Reel may show before it is covered.\n• Android lets you switch off the service or uninstall the app at any time.\n• Instagram Lite and instagram.com in a browser aren\'t covered.\n• ReelGuard is not affiliated with Instagram or Meta.</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_label">ReelGuard</string>
+    <string name="accessibility_service_summary">Counts Instagram Reels time and pauses Reels at your daily limit</string>
+    <string name="accessibility_service_description">ReelGuard detects when the Instagram Reels player is on screen, counts that time, warns you near your limit and covers Reels when it is used up.\n\nIt only receives events from Instagram and only reads the internal names of screen elements, never text, messages, passwords, captions or images. To notice when you leave Instagram, it also checks which app is in front, but nothing inside it.</string>
+</resources>

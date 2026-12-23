@@ -1,0 +1,105 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+
+# This workflow runs code from any branch, so no job here may write to the repository or read a
+# signing secret. Build outputs are workflow artifacts. Release signing is in release.yml.
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Analysis service tests
+        run: cd analysis-service && node --test
+      - name: Build, unit tests and lint
+        shell: bash
+        run: |
+          ./gradlew --continue --stacktrace :core:test :app:testDebugUnitTest :app:lintDebug \
+            :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest \
+            :testapps:fake-instagram:assembleDebug 2>&1 | tee gradle.log
+      - name: Report
+        if: always()
+        run: python3 .github/scripts/report.py gradle.log
+      - name: Inspect the release APK
+        if: success()
+        run: .github/scripts/inspect-apk.sh app/build/outputs/apk/release/app-release.apk
+      # release.yml runs only from main, so its signing script is tried here with a key that is
+      # made for this run and thrown away.
+      - name: Check the release signing script
+        if: success()
+        env:
+          REELGUARD_KEYSTORE_PASSWORD: throwaway
+          REELGUARD_KEY_ALIAS: throwaway
+          REELGUARD_KEY_PASSWORD: throwaway
+        run: |
+          export REELGUARD_KEYSTORE_FILE="$RUNNER_TEMP/throwaway.keystore"
+          keytool -genkeypair -keystore "$REELGUARD_KEYSTORE_FILE" -storepass throwaway \
+            -alias throwaway -keyalg RSA -validity 1 -dname "CN=Throwaway CI key"
+          .github/scripts/sign-apk.sh app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/signed.apk"
+          .github/scripts/inspect-apk.sh "$RUNNER_TEMP/signed.apk"
+      - name: Upload APKs and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reelguard-build
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/mapping/release/mapping.txt
+            app/build/reports
+            core/build/reports
+
+  emulator:
+    name: Emulator tests
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # Third-party, so pinned to a commit rather than a tag that can move.
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/emulator-tests.sh
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore

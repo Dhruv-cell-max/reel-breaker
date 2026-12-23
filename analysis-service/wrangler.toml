@@ -1,0 +1,7 @@
+name = "reelguard-analysis"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# Keep request logging off: the service never needs to see more than one request at a time.
+[observability]
+enabled = false
