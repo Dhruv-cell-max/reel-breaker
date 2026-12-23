@@ -1,6 +1,6 @@
 # ReelGuard progress report
 
-Updated 22 December 2026, about 15:20 UTC.
+Updated 23 December 2026, about 14:00 UTC.
 
 **The project is not complete.** The app builds, and its unit tests and emulator test pass in CI.
 It has never run on a real phone or against the real Instagram app.
@@ -46,7 +46,9 @@ Nothing is half-finished.
 - **Run [DEVICE_TEST.md](DEVICE_TEST.md) on your phone with real Instagram.** This is the largest
   risk: the view names ReelGuard relies on come from public open-source projects and may not match
   your Instagram version.
-- A stable release signing key (needs your repository secrets; steps are in the README).
+- A stable signing key: create the `release` environment and add your secrets to it
+  ([README](README.md#signing-with-your-own-key)). The release workflow runs only from `main`, so
+  it can be used after merging.
 - Deploy the analysis service, if you want it (needs your own hosting). No default address is set.
 - Only if you want it on Google Play: developer account, accessibility declaration, privacy policy.
 - Not covered by design today: Instagram Lite, instagram.com in a browser, and someone moving the
@@ -91,9 +93,28 @@ app/                      Android app
   src/androidTest/        emulator enforcement test and screenshot walk-through
 analysis-service/         Optional analysis API and 7 tests
 testapps/fake-instagram/  TEST ONLY. Uses Instagram's package name: emulator only, never a phone
-.github/workflows/        Android CI
-.github/scripts/          Build report, APK inspection, emulator runner
+.github/workflows/        Android CI, and the manual signed release
+.github/scripts/          Build report, APK inspection and signing, emulator runner
 ```
+
+## Build and release security
+
+Reviewed and fixed on 23 December. No app code changed.
+
+- **Token permissions:** the workflow token is read-only. Only the hand-back job can write (it
+  returns the APK and screenshots as unreferenced git blobs), and it runs no Gradle or dependency
+  code. Pull-request runs skip it. Checkouts don't keep the token in the git config.
+- **Signing secrets:** push and pull-request builds no longer read any. Only `release.yml` does: run
+  by hand, only from `main`, with the build done first without secrets and the signing done on a
+  separate machine inside the `release` environment.
+- **No credentials found in git:** every file in every commit was checked for keystore and key file
+  names and headers, private keys, encoded keystores, signing passwords and GitHub tokens. The only
+  literal password is the one for CI's throwaway test key.
+- **Ignore rules:** `*.keystore.b64` and `reelguard.keystore.b64` were missing and are now ignored.
+- **Not yet done:** `release.yml` has never run, because GitHub only starts it once it is on `main`.
+  Its signing script runs on every CI build with a throwaway key.
+- **Needs you:** the `release` environment does not exist yet. Until you create it with the `main`
+  restriction, any secrets added as *repository* secrets could be read by a workflow on any branch.
 
 ## Important technical decisions
 
@@ -114,8 +135,8 @@ testapps/fake-instagram/  TEST ONLY. Uses Instagram's package name: emulator onl
 
 ## Build and testing status
 
-[CI run 51089375537](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51089375537),
-commit `d756f37`:
+[CI run 51345522301](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51345522301),
+commit `2ea32d5` (the pull-request run of the same commit passed too):
 
 | Check | Status |
 | --- | --- |
@@ -124,9 +145,11 @@ commit `d756f37`:
 | Analysis service tests | 7/7 pass |
 | Android lint | no errors; 1 warning (`OldTargetApi`) |
 | Debug and release APK | build; release is about 2 MB |
-| Release APK inspection | v2 signature verifies, `com.reelguard.app` 1.0.0, not debuggable, backups off |
+| Release APK inspection | v2 signature verifies, debug key, not debuggable, backups off |
+| Release signing script | re-signs the APK with a throwaway key (v2 and v3) |
 | Emulator enforcement test (Android 15, three-button navigation, fake Instagram) | passes |
 | Screenshot walk-through | completes |
+| Signed release workflow | **never run** (needs `main` and your secrets) |
 | Overlays with gesture navigation, in landscape, on rotation | **not tested** |
 | Any Android version other than 15, on a device or emulator | **not tested** |
 | Real phone, real Instagram | **not tested** |
@@ -137,6 +160,8 @@ The APK is signed with a temporary debug key that changes on every run. It is in
 ## Errors and blockers
 
 - No open build or test errors.
+- Resolved: every CI job had write access, and branch and pull-request builds would have received
+  any signing secrets. None appears to have been set: every APK CI built was debug-signed.
 - Resolved: the overlay fault above, first reproduced in
   [run 51086510806](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51086510806).
 - Resolved: the emulator job failed twice with `429 Too Many Requests` from Maven Central. CI now
@@ -145,13 +170,13 @@ The APK is signed with a temporary debug key that changes on every run. It is in
 
 ## Exact next steps
 
-1. If you want to keep using the app afterwards, set up your own signing key first
-   ([README](README.md#signing-with-your-own-key)), so later builds update it without losing
-   history.
-2. Follow [DEVICE_TEST.md](DEVICE_TEST.md).
-3. For any failed test, send the report described at the end of that file. If Instagram's names
+1. Follow [DEVICE_TEST.md](DEVICE_TEST.md). The CI build has a temporary key.
+2. For any failed test, send the report described at the end of that file. If Instagram's names
    differ, update `InstagramIds`, the fake app's ids and the tests to match.
-4. When satisfied, merge pull request #1.
+3. When satisfied, merge pull request #1.
+4. To keep using the app: set up the `release` environment and your key
+   ([README](README.md#signing-with-your-own-key)), run **Signed release**, uninstall the test
+   build once, and install the signed one.
 
 To resume with a coding agent: point it at branch `arena/59b7a46a-reel-breaker` and this file, and
 paste your original brief again.
