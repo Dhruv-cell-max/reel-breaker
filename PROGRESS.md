@@ -1,6 +1,6 @@
 # ReelGuard progress report
 
-Updated 23 December 2026, about 14:00 UTC.
+Updated 23 December 2026, about 14:10 UTC.
 
 **The project is not complete.** The app builds, and its unit tests and emulator test pass in CI.
 It has never run on a real phone or against the real Instagram app.
@@ -101,9 +101,12 @@ testapps/fake-instagram/  TEST ONLY. Uses Instagram's package name: emulator onl
 
 Reviewed and fixed on 23 December. No app code changed.
 
-- **Token permissions:** the workflow token is read-only. Only the hand-back job can write (it
-  returns the APK and screenshots as unreferenced git blobs), and it runs no Gradle or dependency
-  code. Pull-request runs skip it. Checkouts don't keep the token in the git config.
+- **Token permissions:** no Android CI job can write to the repository. An independent review found
+  that a `hand-back` job ran a script from the branch being built with write access; the job and its
+  script are removed. Checkouts don't keep the token in the git config.
+- **Build outputs:** APKs, screenshots and reports are ordinary workflow artifacts on the Actions
+  tab, kept for 90 days.
+- **Third-party actions:** the only one, the Android emulator runner, is pinned to a commit.
 - **Signing secrets:** push and pull-request builds no longer read any. Only `release.yml` does: run
   by hand, only from `main`, with the build done first without secrets and the signing done on a
   separate machine inside the `release` environment.
@@ -131,12 +134,15 @@ Reviewed and fixed on 23 December. No app code changed.
 - Versions: Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, Room 2.8.5;
   min SDK 26, target SDK 36, compile SDK 37.2.
 - The coding sandbox has no Android SDK, so **GitHub Actions does all Android builds**. Results come
-  back as annotations on each job.
+  back as annotations on each job. A coding agent there can't download artifacts: to have it look at
+  an APK or screenshot, download it from the Actions tab and attach it.
 
 ## Build and testing status
 
-[CI run 51345522301](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51345522301),
-commit `2ea32d5` (the pull-request run of the same commit passed too):
+Current results are under **Checks** on
+[pull request #1](https://github.com/Dhruv-cell-max/reel-breaker/pull/1). The figures below are from
+[run 51345522301](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51345522301), commit
+`2ea32d5`. The CI changes since then remove a job and pin an action; no app code changed.
 
 | Check | Status |
 | --- | --- |
@@ -162,6 +168,7 @@ The APK is signed with a temporary debug key that changes on every run. It is in
 - No open build or test errors.
 - Resolved: every CI job had write access, and branch and pull-request builds would have received
   any signing secrets. None appears to have been set: every APK CI built was debug-signed.
+- Resolved: a CI job ran a branch's script with write access (see above).
 - Resolved: the overlay fault above, first reproduced in
   [run 51086510806](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51086510806).
 - Resolved: the emulator job failed twice with `429 Too Many Requests` from Maven Central. CI now
