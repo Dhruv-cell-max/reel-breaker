@@ -1,6 +1,6 @@
 # ReelGuard progress report
 
-Updated 23 December 2026, about 14:10 UTC.
+Updated 23 December 2026, about 14:25 UTC.
 
 **The project is not complete.** The app builds, and its unit tests and emulator test pass in CI.
 It has never run on a real phone or against the real Instagram app.
@@ -154,7 +154,7 @@ Current results are under **Checks** on
 | Release APK inspection | v2 signature verifies, debug key, not debuggable, backups off |
 | Release signing script | re-signs the APK with a throwaway key (v2 and v3) |
 | Emulator enforcement test (Android 15, three-button navigation, fake Instagram) | passes |
-| Screenshot walk-through | completes |
+| Screenshot walk-through | completes, but failed once (see below) |
 | Signed release workflow | **never run** (needs `main` and your secrets) |
 | Overlays with gesture navigation, in landscape, on rotation | **not tested** |
 | Any Android version other than 15, on a device or emulator | **not tested** |
@@ -165,7 +165,11 @@ The APK is signed with a temporary debug key that changes on every run. It is in
 
 ## Errors and blockers
 
-- No open build or test errors.
+- **Open, intermittent:** the screenshot walk-through failed once on commit `dea1cfb`
+  ([run 51351096463](https://github.com/Dhruv-cell-max/reel-breaker/actions/runs/51351096463), first
+  attempt) and passed when re-run; the pull-request run of that commit passed. A tap just after the
+  font-size reset found nothing (`ScreenshotTour.kt`), most likely because the screen was still being
+  rebuilt. It is test code, not the app. If a run fails this way, re-run the failed job.
 - Resolved: every CI job had write access, and branch and pull-request builds would have received
   any signing secrets. None appears to have been set: every APK CI built was debug-signed.
 - Resolved: a CI job ran a branch's script with write access (see above).
